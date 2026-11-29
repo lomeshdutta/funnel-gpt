@@ -172,6 +172,10 @@ class GPTModel(nn.Module):
 
     def forward(self, in_idx: torch.Tensor) -> torch.Tensor:
         _, seq_len = in_idx.shape
+        if seq_len > self.cfg["context_length"]:
+            raise ValueError(
+                f"Input sequence length ({seq_len}) exceeds model context_length ({self.cfg['context_length']})."
+            )
         tok_embeds = self.tok_emb(in_idx)
         pos_embeds = self.pos_emb(torch.arange(seq_len, device=in_idx.device))
         x = tok_embeds + pos_embeds

@@ -92,9 +92,6 @@ def train_funnel_gpt(
             f"Need at least 2 converting sessions containing goal '{goal_event}', found {len(converting)}."
         )
 
-    # Fit tokenizer exclusively on converting sessions ("happy paths")
-    tokenizer = EventTokenizer().fit(converting.values())
-
     # Deterministic 90/10 train/val split of converting sessions
     conv_sids = sorted(converting.keys())
     rng = random.Random(seed)
@@ -102,6 +99,9 @@ def train_funnel_gpt(
     val_size = max(1, int(round(0.1 * len(conv_sids))))
     val_sids = conv_sids[:val_size]
     train_sids = conv_sids[val_size:]
+
+    # Fit tokenizer exclusively on training converting sessions (no val leakage)
+    tokenizer = EventTokenizer().fit(converting[sid] for sid in train_sids)
 
     train_encoded = [tokenizer.encode_session(converting[sid]) for sid in train_sids]
     val_encoded = [tokenizer.encode_session(converting[sid]) for sid in val_sids]
