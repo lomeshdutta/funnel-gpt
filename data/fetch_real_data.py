@@ -4,7 +4,7 @@ Source: REES46 Multi-Category Store eCommerce Behavior Data (Oct-Nov 2019),
 hosted publicly on Hugging Face:
 https://huggingface.co/datasets/kevykibbz/ecommerce-behavior-data-from-multi-category-store_oct-nov_2019
 
-Uses an HTTP Range request so only the requested prefix (e.g., 25 MB / ~200k events)
+Uses an HTTP Range request so only the requested prefix (e.g., 150 MB / ~1.1M events)
 is streamed—no account, no API key, and no 14 GB full download required.
 Outputs a 3-column zero-PII CSV: `session_id,timestamp,event_name`.
 """
@@ -29,15 +29,21 @@ def _make_event_name(event_type: str, category_code: str, granularity: str) -> s
     ev = event_type.strip().lower()
     if ev == "purchase" or granularity == "stage":
         return ev
-    top_cat = category_code.strip().split(".")[0] if category_code.strip() else "uncategorized"
-    return f"{ev}:{top_cat}"
+    parts = [p for p in category_code.strip().split(".") if p]
+    if not parts:
+        cat_label = "uncategorized"
+    elif granularity == "category":
+        cat_label = parts[0]
+    else:  # subcategory (up to 2 levels, e.g. electronics.smartphone)
+        cat_label = ".".join(parts[:2])
+    return f"{ev}:{cat_label}"
 
 
 def fetch_real_ecommerce_csv(
     output_path: str | Path = "data/real_ecommerce_events.csv",
-    download_mb: int = 25,
+    download_mb: int = 150,
     min_events_per_session: int = 2,
-    granularity: str = "category",
+    granularity: str = "subcategory",
 ) -> Path:
     """Stream a prefix of the REES46 clickstream CSV and convert to Funnel-GPT 3-column format."""
     byte_limit = download_mb * 1024 * 1024
@@ -49,12 +55,26 @@ def fetch_real_ecommerce_csv(
         },
     )
 
-    print(f"[fetch_real_data] Streaming first {download_mb} MB from Hugging Face REES46 dataset...")
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        raw_bytes = resp.read()
+    print(
+        f"[fetch_real_data] Streaming first {download_mb} MB from Hugging Face REES46 dataset "
+        f"(granularity='{granularity}')..."
+    )
+    chunks: list[bytes] = []
+    downloaded = 0
+    with urllib.request.urlopen(req, timeout=180) as resp:
+        while True:
+            chunk = resp.read(4 * 1024 * 1024)
+            if not chunk:
+                break
+            chunks.append(chunk)
+            downloaded += len(chunk)
+
+    raw_bytes = b"".join(chunks)
+    del chunks
 
     # Decode and drop the final potentially truncated line from the byte-range slice
     text = raw_bytes.decode("utf-8", errors="ignore")
+    del raw_bytes
     last_nl = text.rfind("\n")
     if last_nl != -1:
         text = text[:last_nl]
@@ -72,7 +92,6 @@ def fetch_real_ecommerce_csv(
         event_name = _make_event_name(ev_type, cat, granularity)
         sessions[sid].append((ts, event_name))
 
-    # Filter to sessions with at least min_events_per_session events
     filtered = {
         sid: evs for sid, evs in sessions.items() if len(evs) >= min_events_per_session
     }
@@ -114,8 +133,8 @@ def main() -> None:
     parser.add_argument(
         "--mb",
         type=int,
-        default=25,
-        help="Megabytes to stream via HTTP Range request (default: 25)",
+        default=150,
+        help="Megabytes to stream via HTTP Range request (default: 150)",
     )
     parser.add_argument(
         "--min-events",
@@ -125,9 +144,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--granularity",
-        choices=["category", "stage"],
-        default="category",
-        help="Token granularity: 'category' (e.g. view:electronics, cart:electronics, purchase) or 'stage' (view, cart, purchase)",
+        choices=["subcategory", "category", "stage"],
+        default="subcategory",
+        help="Token granularity: 'subcategory' (e.g. view:electronics.smartphone), 'category', or 'stage'",
     )
     args = parser.parse_args()
 

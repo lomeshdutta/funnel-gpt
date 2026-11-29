@@ -29,6 +29,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--out", default="report.html", help="Output standalone HTML report path (default: report.html)")
     run_parser.add_argument("--artifacts-dir", default="artifacts", help="Directory for model.pt, tokenizer.json, metrics.json")
     run_parser.add_argument("--batch-size", type=int, default=64, help="Training batch size (default: 64)")
+    run_parser.add_argument("--model-size", choices=["mini", "medium"], default="mini", help="Model preset: mini (~812k params) or medium (~4.8M params)")
     run_parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
 
     return parser
@@ -40,7 +41,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "run":
         t0 = time.perf_counter()
-        print(f"[funnel-debug] Training on converting sessions (goal='{args.goal}', epochs={args.epochs})...")
+        print(
+            f"[funnel-debug] Training ({args.model_size}) on converting sessions "
+            f"(goal='{args.goal}', epochs={args.epochs})...",
+            flush=True,
+        )
         train_result = train_funnel_gpt(
             csv_path=args.csv_path,
             goal_event=args.goal,
@@ -48,17 +53,20 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.batch_size,
             artifacts_dir=args.artifacts_dir,
             seed=args.seed,
+            model_size=args.model_size,
+            verbose=True,
         )
 
         metrics = train_result["metrics"]
         print(
             f"[funnel-debug] Trained on {metrics['converting_sessions']:,} converting sessions "
-            f"(device={metrics['device']}, params={metrics['param_count']:,}, "
-            f"train_loss={metrics['final_train_loss']:.4f}, val_loss={metrics['final_val_loss']:.4f}, "
-            f"p95={metrics['p95_threshold']:.4f})"
+            f"(device={metrics['device']}, size={metrics['model_size']}, params={metrics['param_count']:,}, "
+            f"train_loss={metrics['final_train_loss']:.4f}, best_val_loss={metrics['final_val_loss']:.4f}, "
+            f"p95={metrics['p95_threshold']:.4f})",
+            flush=True,
         )
 
-        print(f"[funnel-debug] Scoring {metrics['non_converting_sessions']:,} non-converting sessions...")
+        print(f"[funnel-debug] Scoring {metrics['non_converting_sessions']:,} non-converting sessions...", flush=True)
         score_result = score_non_converting_sessions(
             model=train_result["model"],
             tokenizer=train_result["tokenizer"],
@@ -67,6 +75,13 @@ def main(argv: list[str] | None = None) -> int:
             device=train_result["device"],
             top_k=5,
             sample_traces_count=10,
+        )
+
+        anomalous_count = score_result["anomalous_sessions_count"]
+        print(
+            f"[funnel-debug] Flagged {anomalous_count:,} / {metrics['non_converting_sessions']:,} "
+            f"abandoned sessions exceeding P95 surprisal ({metrics['p95_threshold']:.4f}).",
+            flush=True,
         )
 
         report_path = write_html_report(

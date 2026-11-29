@@ -202,9 +202,6 @@ def score_non_converting_sessions(
     )
 
     traces: list[SessionTrace] = []
-    cluster_surprisals: dict[tuple[str, str, str], list[float]] = defaultdict(list)
-    cluster_traces: dict[tuple[str, str, str], list[SessionTrace]] = defaultdict(list)
-
     for sid, pairs, ev_surprisals in zip(session_ids, raw_pairs_list, surprisals_per_session):
         if not pairs or not ev_surprisals:
             continue
@@ -247,15 +244,24 @@ def score_non_converting_sessions(
         )
         traces.append(trace)
 
-        key = (prev_event, dt_bucket, bp_event)
-        cluster_surprisals[key].append(bp_surprisal)
+    # Separate true high-surprisal anomalies (> P95) from low-surprisal casual browsing drop-offs
+    anomalous_traces = [t for t in traces if t.exceeded_threshold]
+    clustering_pool = anomalous_traces if anomalous_traces else traces
+
+    cluster_surprisals: dict[tuple[str, str, str], list[float]] = defaultdict(list)
+    cluster_traces: dict[tuple[str, str, str], list[SessionTrace]] = defaultdict(list)
+    for trace in clustering_pool:
+        key = (trace.prev_event, trace.dt_bucket, trace.breakpoint_event)
+        cluster_surprisals[key].append(trace.breakpoint_surprisal)
         cluster_traces[key].append(trace)
 
     total_scored = len(traces)
+    anomalous_count = len(anomalous_traces)
+    pct_denom = len(clustering_pool)
     clusters: list[BreakpointCluster] = []
     for (prev_ev, dt_b, bp_ev), vals in cluster_surprisals.items():
         count = len(vals)
-        pct = (100.0 * count / total_scored) if total_scored > 0 else 0.0
+        pct = (100.0 * count / pct_denom) if pct_denom > 0 else 0.0
         clusters.append(
             BreakpointCluster(
                 prev_event=prev_ev,
@@ -298,7 +304,7 @@ def score_non_converting_sessions(
 
     # Fill remaining slots if fewer than sample_traces_count
     if len(sample_traces) < sample_traces_count:
-        for cand in sorted(traces, key=lambda t: -t.breakpoint_surprisal):
+        for cand in sorted(clustering_pool, key=lambda t: -t.breakpoint_surprisal):
             if cand.session_id not in seen_sids:
                 sample_traces.append(cand)
                 seen_sids.add(cand.session_id)
@@ -307,6 +313,7 @@ def score_non_converting_sessions(
 
     return {
         "total_non_converting_scored": total_scored,
+        "anomalous_sessions_count": anomalous_count,
         "p95_threshold": p95_threshold,
         "top_transitions": top_clusters,
         "sample_traces": sample_traces,

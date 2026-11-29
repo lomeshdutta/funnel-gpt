@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from copy import deepcopy
 from datetime import datetime
 import json
 from pathlib import Path
@@ -13,7 +14,7 @@ import torch
 import torch.nn.functional as F
 
 from src.dataset import create_dataloader
-from src.model import GPTModel, MINI_GPT_CONFIG
+from src.model import GPTModel, MODEL_PRESETS
 from src.score import compute_event_surprisals_batch
 from src.tokenizer import EventTokenizer, load_sessions_from_csv
 
@@ -76,8 +77,13 @@ def train_funnel_gpt(
     artifacts_dir: str | Path = "artifacts",
     seed: int = 42,
     device: torch.device | None = None,
+    model_size: str = "mini",
+    verbose: bool = False,
 ) -> dict[str, Any]:
     """Train Funnel-GPT on converting sessions and persist model, tokenizer, and metrics."""
+    if model_size not in MODEL_PRESETS:
+        raise ValueError(f"Unknown model_size '{model_size}'. Choose from {sorted(MODEL_PRESETS)}.")
+
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
@@ -106,7 +112,7 @@ def train_funnel_gpt(
     train_encoded = [tokenizer.encode_session(converting[sid]) for sid in train_sids]
     val_encoded = [tokenizer.encode_session(converting[sid]) for sid in val_sids]
 
-    cfg = dict(MINI_GPT_CONFIG)
+    cfg = dict(MODEL_PRESETS[model_size])
     cfg["vocab_size"] = tokenizer.vocab_size
 
     train_loader = create_dataloader(
@@ -126,10 +132,15 @@ def train_funnel_gpt(
 
     model = GPTModel(cfg).to(resolved_device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
+        optimizer, T_max=max(1, epochs), eta_min=lr * 0.1
+    )
 
     epoch_history: list[dict[str, float]] = []
     final_train_loss = 0.0
     final_val_loss = 0.0
+    best_val_loss = float("inf")
+    best_state_dict: dict[str, Any] | None = None
 
     for epoch in range(1, epochs + 1):
         model.train()
@@ -147,20 +158,39 @@ def train_funnel_gpt(
                 ignore_index=tokenizer.pad_id,
             )
             loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
             optimizer.step()
 
             running_loss += float(loss.item())
             n_batches += 1
 
+        current_lr = float(optimizer.param_groups[0]["lr"])
+        scheduler.step()
+
         final_train_loss = running_loss / max(1, n_batches)
         final_val_loss = _evaluate_loss(model, val_loader, tokenizer.pad_id, resolved_device)
+        if final_val_loss < best_val_loss:
+            best_val_loss = final_val_loss
+            best_state_dict = deepcopy(model.state_dict())
+
         epoch_history.append(
             {
                 "epoch": epoch,
                 "train_loss": round(final_train_loss, 5),
                 "val_loss": round(final_val_loss, 5),
+                "lr": round(current_lr, 6),
             }
         )
+        if verbose:
+            print(
+                f"  Epoch {epoch:2d}/{epochs} | train_loss={final_train_loss:.4f} "
+                f"| val_loss={final_val_loss:.4f} | lr={current_lr:.6f}",
+                flush=True,
+            )
+
+    if best_state_dict is not None:
+        model.load_state_dict(best_state_dict)
+        final_val_loss = best_val_loss
 
     # Compute 95th percentile per-event surprisal threshold on validation converting sessions
     val_event_surprisals = compute_event_surprisals_batch(
@@ -178,6 +208,7 @@ def train_funnel_gpt(
 
     metrics: dict[str, Any] = {
         "goal_event": goal_event,
+        "model_size": model_size,
         "device": str(resolved_device),
         "total_sessions": total_sessions,
         "converting_sessions": len(converting),

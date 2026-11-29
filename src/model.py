@@ -18,6 +18,21 @@ MINI_GPT_CONFIG: dict[str, Any] = {
     "qkv_bias": False,
 }
 
+MEDIUM_GPT_CONFIG: dict[str, Any] = {
+    "vocab_size": None,      # Dynamically set from EventTokenizer
+    "context_length": 128,   # Fits ~60 events per session
+    "emb_dim": 256,
+    "n_heads": 8,
+    "n_layers": 6,
+    "drop_rate": 0.1,
+    "qkv_bias": False,
+}
+
+MODEL_PRESETS: dict[str, dict[str, Any]] = {
+    "mini": MINI_GPT_CONFIG,
+    "medium": MEDIUM_GPT_CONFIG,
+}
+
 
 class LayerNorm(nn.Module):
     """Layer normalization with learnable scale and shift."""
