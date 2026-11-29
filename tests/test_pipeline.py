@@ -68,3 +68,37 @@ def test_end_to_end_pipeline_surfaces_planted_bugs(tmp_path: Path) -> None:
     assert "Funnel-GPT Diagnostic Report" in html_content
     assert "Top 5 Broken Funnel Transitions" in html_content
     assert "Color-Coded Session Traces" in html_content
+
+    # Verify separate train + score workflow without retraining
+    split_artifacts = tmp_path / "split_artifacts"
+    split_report = tmp_path / "split_report.html"
+    assert (
+        cli_main(
+            [
+                "train",
+                str(csv_path),
+                "--goal",
+                "purchase",
+                "--epochs",
+                "2",
+                "--artifacts-dir",
+                str(split_artifacts),
+            ]
+        )
+        == 0
+    )
+    assert (split_artifacts / "model.pt").exists()
+    assert (
+        cli_main(
+            [
+                "score",
+                str(csv_path),
+                "--artifacts-dir",
+                str(split_artifacts),
+                "--out",
+                str(split_report),
+            ]
+        )
+        == 0
+    )
+    assert split_report.exists()

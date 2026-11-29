@@ -65,51 +65,68 @@ class BreakpointCluster:
         }
 
 
-def compute_token_losses_for_sequence(
+def _score_long_sessions_batched(
     model: GPTModel,
-    token_ids: Sequence[int],
+    encoded_sessions: Sequence[Sequence[int]],
+    long_indices: list[int],
+    pad_id: int,
     context_length: int,
     device: torch.device,
-) -> list[float]:
-    """Compute next-token cross-entropy loss for every target position in a single sequence."""
-    if len(token_ids) < 2:
-        return []
+    batch_size: int = 128,
+) -> dict[int, list[float]]:
+    """Score sessions longer than context_length using batched strided context windows."""
+    if not long_indices:
+        return {}
 
-    n_targets = len(token_ids) - 1
-    if n_targets <= context_length:
-        inp = torch.tensor([token_ids[:-1]], dtype=torch.long, device=device)
-        tgt = torch.tensor([token_ids[1:]], dtype=torch.long, device=device)
-        logits = model(inp)
-        losses = F.cross_entropy(
+    stride = max(1, context_length // 2)
+    # Collect (orig_idx, chunk_inp, chunk_tgt, keep_offset, keep_len)
+    chunks: list[tuple[int, Sequence[int], Sequence[int], int, int]] = []
+    for orig_idx in long_indices:
+        seq = encoded_sessions[orig_idx]
+        n_targets = len(seq) - 1
+        # First chunk covers targets [0, context_length)
+        chunks.append((orig_idx, seq[:context_length], seq[1 : context_length + 1], 0, context_length))
+        # Subsequent strided chunks give each target at least `context_length - stride` tokens of context
+        pos = context_length
+        while pos < n_targets:
+            end = min(pos + stride, n_targets)
+            win_start = end - context_length
+            keep_len = end - pos
+            keep_offset = context_length - keep_len
+            chunks.append(
+                (
+                    orig_idx,
+                    seq[win_start:end],
+                    seq[win_start + 1 : end + 1],
+                    keep_offset,
+                    keep_len,
+                )
+            )
+            pos = end
+
+    per_session_losses: dict[int, list[float]] = {idx: [] for idx in long_indices}
+    for start in range(0, len(chunks), batch_size):
+        batch = chunks[start : start + batch_size]
+        inputs = torch.full((len(batch), context_length), pad_id, dtype=torch.long, device=device)
+        targets = torch.full((len(batch), context_length), pad_id, dtype=torch.long, device=device)
+        for row_i, (_, inp_slice, tgt_slice, _, _) in enumerate(batch):
+            length = len(inp_slice)
+            inputs[row_i, :length] = torch.tensor(inp_slice, dtype=torch.long, device=device)
+            targets[row_i, :length] = torch.tensor(tgt_slice, dtype=torch.long, device=device)
+
+        logits = model(inputs)
+        tok_losses = F.cross_entropy(
             logits.view(-1, logits.size(-1)),
-            tgt.view(-1),
+            targets.view(-1),
             reduction="none",
-        )
-        return losses.detach().cpu().tolist()
+        ).view(len(batch), context_length)
+        tok_losses_cpu = tok_losses.detach().cpu().numpy()
 
-    # Long sequence: score first context_length targets, then slide for remaining targets
-    all_losses: list[float] = []
-    inp = torch.tensor([token_ids[:context_length]], dtype=torch.long, device=device)
-    tgt = torch.tensor([token_ids[1 : context_length + 1]], dtype=torch.long, device=device)
-    logits = model(inp)
-    first_losses = F.cross_entropy(
-        logits.view(-1, logits.size(-1)),
-        tgt.view(-1),
-        reduction="none",
-    )
-    all_losses.extend(first_losses.detach().cpu().tolist())
+        for row_i, (orig_idx, _, _, keep_offset, keep_len) in enumerate(batch):
+            kept = tok_losses_cpu[row_i, keep_offset : keep_offset + keep_len].tolist()
+            per_session_losses[orig_idx].extend(kept)
 
-    # Score remaining positions with full context window ending at each position
-    for pos in range(context_length, n_targets):
-        window_start = pos - context_length + 1
-        inp_win = torch.tensor(
-            [token_ids[window_start : pos + 1]], dtype=torch.long, device=device
-        )
-        tgt_id = torch.tensor([token_ids[pos + 1]], dtype=torch.long, device=device)
-        logits_win = model(inp_win)[:, -1, :]
-        loss_val = F.cross_entropy(logits_win, tgt_id).item()
-        all_losses.append(loss_val)
-    return all_losses
+    return per_session_losses
 
 
 @torch.no_grad()
@@ -165,16 +182,23 @@ def compute_event_surprisals_batch(
                 ev_losses.append(0.5 * (dt_loss + ev_loss))
             results[orig_idx] = ev_losses
 
-    # Fallback sliding-window path for long sessions
-    for orig_idx in long_indices:
+    # Fast batched strided-window path for long sessions
+    long_losses_map = _score_long_sessions_batched(
+        model=model,
+        encoded_sessions=encoded_sessions,
+        long_indices=long_indices,
+        pad_id=pad_id,
+        context_length=context_length,
+        device=device,
+        batch_size=batch_size,
+    )
+    for orig_idx, tok_losses in long_losses_map.items():
         seq = encoded_sessions[orig_idx]
-        tok_losses = compute_token_losses_for_sequence(model, seq, context_length, device)
         num_events = (len(seq) - 2) // 2
-        ev_losses = [
+        results[orig_idx] = [
             0.5 * (tok_losses[2 * e_idx] + tok_losses[2 * e_idx + 1])
             for e_idx in range(num_events)
         ]
-        results[orig_idx] = ev_losses
 
     return results
 
@@ -187,6 +211,7 @@ def score_non_converting_sessions(
     device: torch.device,
     top_k: int = 5,
     sample_traces_count: int = 10,
+    skip_entry: bool = True,
 ) -> dict[str, Any]:
     """Score all non-converting sessions, find breakpoints, and cluster Top-K transitions."""
     session_ids = list(non_converting_sessions.keys())
@@ -206,16 +231,19 @@ def score_non_converting_sessions(
         if not pairs or not ev_surprisals:
             continue
 
-        # Breakpoint: first event exceeding p95_threshold, else max-surprisal event
+        # Skip Click #0 (landing page) by default when >=2 events so mid-funnel breaks surface
+        search_start = 1 if (skip_entry and len(ev_surprisals) > 1) else 0
+
+        # Breakpoint: first mid-session event exceeding p95_threshold, else max-surprisal event
         exceeded = False
-        bp_idx = 0
-        for idx, val in enumerate(ev_surprisals):
-            if val > p95_threshold:
+        bp_idx = search_start
+        for idx in range(search_start, len(ev_surprisals)):
+            if ev_surprisals[idx] > p95_threshold:
                 bp_idx = idx
                 exceeded = True
                 break
         if not exceeded:
-            bp_idx = int(np.argmax(ev_surprisals))
+            bp_idx = search_start + int(np.argmax(ev_surprisals[search_start:]))
 
         scored_events = [
             ScoredEvent(
