@@ -36,6 +36,18 @@ Trained the **4.81M-parameter (`medium`)** model on **16,895 converting sessions
   2. **Rapid comparison friction** (`view:electronics.smartphone -> DT_INSTANT -> view:electronics.smartphone`, 1,706 sessions, mean surprisal `2.978`): shoppers bouncing between smartphone pages in under 5 seconds before abandoning, unlike converting buyers who pause to evaluate before adding to cart.
 - **Attention specialization:** Inspecting the attention heads directly confirmed automatic specialization: one head focused primarily on session timing tokens (`DT_MIN`, `DT_SEC`, `[START]`) while other heads locked onto product category continuity.
 
+### Held-Out Evaluation Scorecard (1,685 Unseen Buyers, 11,142 Clicks)
+
+Evaluated via `uv run python scripts/eval_heldout.py` on the 10% held-out validation buyers (never seen during training) against two simple baselines:
+
+| Model | Next-Click Top-1 | Next-Click Top-3 | Next Time-Gap (`DT`) Top-1 |
+| :--- | :---: | :---: | :---: |
+| Most-Frequent Token Baseline | `26.78%` | `n/a` | `55.31%` |
+| 1-Step Markov Table (last click only) | `61.44%` | `91.80%` | `n/a` |
+| **Funnel-GPT (4.81M params)** | **`67.04%`** (+5.6 pts) | **`93.80%`** | **`65.89%`** (+10.6 pts) |
+
+- **Leak-free pre-purchase separation (1,214 held-out buyers with `purchase` stripped vs. 1,214 unseen abandoners):** Max surprisal averages `1.572` for buyers vs. `1.989` for abandoners (`ROC-AUC = 0.593`, with zero abandoners seen during training). Most real-world abandoners are normal window-shoppers rather than bug victims, so unsupervised surprisal is best used as a **tail-anomaly UX debugger (`> P95`)** rather than a supervised conversion classifier.
+
 ### 2. Synthetic Benchmark (5,000 Sessions, 3 Planted UX Bugs)
 On a controlled synthetic dataset (3,500 converting sessions, 1,500 abandoned sessions with 3 planted bugs: a payment error loop, a shipping-to-homepage bounce, and a 10+ minute cart stall), the `mini` model surfaces all three bugs as **#1, #2, and #3**:
 
