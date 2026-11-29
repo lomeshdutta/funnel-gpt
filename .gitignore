@@ -7,13 +7,13 @@ __pycache__/
 dist/
 build/
 
-# Generated data, models, and reports
+# Generated data, models, and root-level reports
 artifacts/
 *.pt
 data/sample_events.csv
 data/real_ecommerce_events.csv
-report.html
-report_real.html
+/report.html
+/report_real.html
 
 # OS / Editor
 .DS_Store

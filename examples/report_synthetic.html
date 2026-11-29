@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funnel-GPT Report &mdash; purchase</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #0b1220;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green-bg: #064e3b;
+    --green-border: #10b981;
+    --green-text: #d1fae5;
+    --amber-bg: #78350f;
+    --amber-border: #f59e0b;
+    --amber-text: #fef3c7;
+    --red-bg: #dc2626;
+    --red-border: #fca5a5;
+    --red-text: #ffffff;
+    --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2rem 1.5rem 4rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.75rem;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .subtitle code {
+    color: var(--accent);
+    background: var(--surface);
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+  }
+  h2 {
+    font-size: 1.15rem;
+    margin: 2rem 0 0.9rem;
+    color: #e2e8f0;
+  }
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0.9rem;
+  }
+  .metric-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.1rem;
+  }
+  .metric-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 0.35rem;
+  }
+  .metric-value {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .metric-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+  }
+  th {
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  td {
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  .rank-cell {
+    font-weight: 700;
+    color: var(--muted);
+    width: 48px;
+  }
+  .num-cell {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .transition-cell {
+    white-space: nowrap;
+  }
+  .tok {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.82rem;
+  }
+  .tok-ev {
+    background: #1e3a5f;
+    color: #bae6fd;
+  }
+  .tok-dt {
+    background: #312e81;
+    color: #c7d2fe;
+  }
+  .tok-bp {
+    background: var(--red-bg);
+    color: var(--red-text);
+    font-weight: 700;
+  }
+  .arrow {
+    color: var(--muted);
+    margin: 0 0.3rem;
+  }
+  .pct-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 140px;
+  }
+  .bar-track {
+    flex: 1;
+    height: 7px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f97316, #ef4444);
+    border-radius: 999px;
+  }
+  .loss-badge {
+    display: inline-block;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 600;
+    font-size: 0.84rem;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin-bottom: 0.85rem;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+  }
+  .trace-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    margin-bottom: 0.75rem;
+  }
+  .trace-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.84rem;
+  }
+  .trace-sid {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .trace-meta {
+    color: var(--muted);
+  }
+  .trace-meta code {
+    color: #fca5a5;
+    background: var(--surface-2);
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+  }
+  .trace-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .trace-arrow {
+    color: #64748b;
+    font-size: 0.85rem;
+  }
+  .pill {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    border: 1px solid transparent;
+    cursor: default;
+  }
+  .pill:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #020617;
+    color: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 0.25rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    z-index: 20;
+    pointer-events: none;
+  }
+  .pill-dt {
+    font-size: 0.68rem;
+    opacity: 0.82;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .pill-ev {
+    font-weight: 600;
+  }
+  .pill-normal {
+    background: var(--green-bg);
+    border-color: var(--green-border);
+    color: var(--green-text);
+  }
+  .pill-elevated {
+    background: var(--amber-bg);
+    border-color: var(--amber-border);
+    color: var(--amber-text);
+  }
+  .pill-breakpoint {
+    background: var(--red-bg);
+    border-color: var(--red-border);
+    color: var(--red-text);
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+  }
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 1.5rem;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Funnel-GPT Diagnostic Report</h1>
+        <div class="subtitle">
+          Source: <code>data/sample_events.csv</code> &middot; Goal Event: <code>purchase</code> &middot; Device: <code>mps</code>
+        </div>
+      </div>
+      <div class="subtitle">Zero-PII From-Scratch PyTorch GPT</div>
+    </header>
+
+    <section>
+      <h2>1. Executive Summary</h2>
+      <div class="summary-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Sessions</div>
+          <div class="metric-value">5,000</div>
+          <div class="metric-sub">3,500 converting / 1,500 dropped</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Conversion Rate</div>
+          <div class="metric-value">70.00%</div>
+          <div class="metric-sub">Goal: purchase</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Model Parameters</div>
+          <div class="metric-value">812,032</div>
+          <div class="metric-sub">Vocab size: 15</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Final Train / Val Loss</div>
+          <div class="metric-value">0.323 / 0.317</div>
+          <div class="metric-sub">5 epochs (AdamW)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">P95 Surprisal Threshold</div>
+          <div class="metric-value">0.826</div>
+          <div class="metric-sub">Validation happy-path baseline</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Top 5 Broken Funnel Transitions</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Transition (Prev &rarr; Time Delta &rarr; Breakpoint)</th>
+              <th>Affected Sessions</th>
+              <th>% of Drop-Offs</th>
+              <th>Mean Surprisal</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+                <tr>
+                    <td class="rank-cell">#1</td>
+                    <td class="transition-cell">
+                        <span class="tok tok-ev">add_to_cart</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-dt">DT_LONG</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-bp">begin_checkout</span>
+                    </td>
+                    <td class="num-cell">475</td>
+                    <td class="pct-cell">
+                        <div class="pct-wrap">
+                            <span>31.7%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 31.7%;"></div></div>
+                        </div>
+                    </td>
+                    <td class="num-cell"><span class="loss-badge">4.077</span></td>
+                </tr>
+                
+
+                <tr>
+                    <td class="rank-cell">#2</td>
+                    <td class="transition-cell">
+                        <span class="tok tok-ev">begin_checkout</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-dt">DT_INSTANT</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-bp">error_payment</span>
+                    </td>
+                    <td class="num-cell">463</td>
+                    <td class="pct-cell">
+                        <div class="pct-wrap">
+                            <span>30.9%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 30.9%;"></div></div>
+                        </div>
+                    </td>
+                    <td class="num-cell"><span class="loss-badge">6.672</span></td>
+                </tr>
+                
+
+                <tr>
+                    <td class="rank-cell">#3</td>
+                    <td class="transition-cell">
+                        <span class="tok tok-ev">add_shipping</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-dt">DT_INSTANT</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-bp">page_view</span>
+                    </td>
+                    <td class="num-cell">388</td>
+                    <td class="pct-cell">
+                        <div class="pct-wrap">
+                            <span>25.9%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 25.9%;"></div></div>
+                        </div>
+                    </td>
+                    <td class="num-cell"><span class="loss-badge">7.634</span></td>
+                </tr>
+                
+
+                <tr>
+                    <td class="rank-cell">#4</td>
+                    <td class="transition-cell">
+                        <span class="tok tok-ev">view_item</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-dt">DT_SEC</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-bp">add_to_cart</span>
+                    </td>
+                    <td class="num-cell">90</td>
+                    <td class="pct-cell">
+                        <div class="pct-wrap">
+                            <span>6.0%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 6.0%;"></div></div>
+                        </div>
+                    </td>
+                    <td class="num-cell"><span class="loss-badge">0.854</span></td>
+                </tr>
+                
+
+                <tr>
+                    <td class="rank-cell">#5</td>
+                    <td class="transition-cell">
+                        <span class="tok tok-ev">begin_checkout</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-dt">DT_SEC</span>
+                        <span class="arrow">&rarr;</span>
+                        <span class="tok tok-bp">add_shipping</span>
+                    </td>
+                    <td class="num-cell">84</td>
+                    <td class="pct-cell">
+                        <div class="pct-wrap">
+                            <span>5.6%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 5.6%;"></div></div>
+                        </div>
+                    </td>
+                    <td class="num-cell"><span class="loss-badge">0.858</span></td>
+                </tr>
+                
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>3. Color-Coded Session Traces (Sample Abandoned Sessions)</h2>
+      <div class="legend">
+        <span><span class="legend-dot" style="background: var(--green-border);"></span>Normal (low surprisal)</span>
+        <span><span class="legend-dot" style="background: var(--amber-border);"></span>Elevated (&ge;70% of P95)</span>
+        <span><span class="legend-dot" style="background: var(--red-bg);"></span>Exact Breakpoint (hover any pill for exact loss)</span>
+      </div>
+      
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_00116</span>
+                    <span class="trace-meta">Breakpoint: <code>add_to_cart -&gt; DT_LONG -&gt; begin_checkout</code> &middot; Loss <strong>5.045</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: page_view | Time delta: DT_SEC | Surprisal loss: 0.5108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.511 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.0108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.011 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view_item | Time delta: DT_SEC | Surprisal loss: 0.4558 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.456 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #5: view_item | Time delta: DT_SEC | Surprisal loss: 0.6074 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.607 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: add_to_cart | Time delta: DT_MIN | Surprisal loss: 0.4580 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.458 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #7: begin_checkout | Time delta: DT_LONG | Surprisal loss: 5.0453 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 5.045 (DT_LONG)">
+                    <span class="pill-dt">DT_LONG</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_01074</span>
+                    <span class="trace-meta">Breakpoint: <code>begin_checkout -&gt; DT_INSTANT -&gt; error_payment</code> &middot; Loss <strong>6.778</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view_item | Time delta: DT_SEC | Surprisal loss: 0.2338 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.234 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.4494 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.449 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #4: add_to_cart | Time delta: DT_SEC | Surprisal loss: 0.6464 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.646 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: begin_checkout | Time delta: DT_SEC | Surprisal loss: 0.4281 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.428 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #6: error_payment | Time delta: DT_INSTANT | Surprisal loss: 6.7781 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 6.778 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">error_payment</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #7: begin_checkout | Time delta: DT_SEC | Surprisal loss: 1.0280 (P95 baseline: 0.8257)" data-tooltip="Loss: 1.028 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #8: error_payment | Time delta: DT_INSTANT | Surprisal loss: 6.5553 (P95 baseline: 0.8257)" data-tooltip="Loss: 6.555 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">error_payment</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #9: begin_checkout | Time delta: DT_SEC | Surprisal loss: 3.9930 (P95 baseline: 0.8257)" data-tooltip="Loss: 3.993 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_00877</span>
+                    <span class="trace-meta">Breakpoint: <code>add_shipping -&gt; DT_INSTANT -&gt; page_view</code> &middot; Loss <strong>7.904</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view_item | Time delta: DT_SEC | Surprisal loss: 0.2338 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.234 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: add_to_cart | Time delta: DT_MIN | Surprisal loss: 0.5048 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.505 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: begin_checkout | Time delta: DT_MIN | Surprisal loss: 0.4886 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.489 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #5: add_shipping | Time delta: DT_SEC | Surprisal loss: 0.7618 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.762 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_shipping</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #6: page_view | Time delta: DT_INSTANT | Surprisal loss: 7.9042 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 7.904 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">page_view</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_00715</span>
+                    <span class="trace-meta">Breakpoint: <code>view_item -&gt; DT_SEC -&gt; add_to_cart</code> &middot; Loss <strong>0.854</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: page_view | Time delta: DT_SEC | Surprisal loss: 0.5108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.511 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.0108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.011 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view_item | Time delta: DT_SEC | Surprisal loss: 0.4558 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.456 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #5: add_to_cart | Time delta: DT_SEC | Surprisal loss: 0.8540 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 0.854 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: begin_checkout | Time delta: DT_MIN | Surprisal loss: 0.3936 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.394 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: add_shipping | Time delta: DT_MIN | Surprisal loss: 0.1114 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.111 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">add_shipping</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #8: page_view | Time delta: DT_INSTANT | Surprisal loss: 7.3587 (P95 baseline: 0.8257)" data-tooltip="Loss: 7.359 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">page_view</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_01396</span>
+                    <span class="trace-meta">Breakpoint: <code>begin_checkout -&gt; DT_SEC -&gt; add_shipping</code> &middot; Loss <strong>0.877</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view_item | Time delta: DT_SEC | Surprisal loss: 0.2338 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.234 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.4494 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.449 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #4: add_to_cart | Time delta: DT_SEC | Surprisal loss: 0.6464 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.646 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: begin_checkout | Time delta: DT_MIN | Surprisal loss: 0.4595 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.460 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #6: add_shipping | Time delta: DT_SEC | Surprisal loss: 0.8769 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 0.877 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_shipping</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #7: page_view | Time delta: DT_INSTANT | Surprisal loss: 7.4827 (P95 baseline: 0.8257)" data-tooltip="Loss: 7.483 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">page_view</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_00590</span>
+                    <span class="trace-meta">Breakpoint: <code>add_to_cart -&gt; DT_LONG -&gt; begin_checkout</code> &middot; Loss <strong>5.045</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: page_view | Time delta: DT_SEC | Surprisal loss: 0.5108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.511 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.0108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.011 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view_item | Time delta: DT_SEC | Surprisal loss: 0.4558 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.456 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #5: view_item | Time delta: DT_SEC | Surprisal loss: 0.6074 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.607 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: add_to_cart | Time delta: DT_MIN | Surprisal loss: 0.4580 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.458 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #7: begin_checkout | Time delta: DT_LONG | Surprisal loss: 5.0453 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 5.045 (DT_LONG)">
+                    <span class="pill-dt">DT_LONG</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_00237</span>
+                    <span class="trace-meta">Breakpoint: <code>begin_checkout -&gt; DT_INSTANT -&gt; error_payment</code> &middot; Loss <strong>6.778</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view_item | Time delta: DT_SEC | Surprisal loss: 0.2338 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.234 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.4494 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.449 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #4: add_to_cart | Time delta: DT_SEC | Surprisal loss: 0.6464 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.646 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: begin_checkout | Time delta: DT_SEC | Surprisal loss: 0.4281 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.428 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #6: error_payment | Time delta: DT_INSTANT | Surprisal loss: 6.7781 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 6.778 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">error_payment</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #7: begin_checkout | Time delta: DT_SEC | Surprisal loss: 1.0280 (P95 baseline: 0.8257)" data-tooltip="Loss: 1.028 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #8: error_payment | Time delta: DT_INSTANT | Surprisal loss: 6.5553 (P95 baseline: 0.8257)" data-tooltip="Loss: 6.555 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">error_payment</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #9: begin_checkout | Time delta: DT_SEC | Surprisal loss: 3.9930 (P95 baseline: 0.8257)" data-tooltip="Loss: 3.993 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_00928</span>
+                    <span class="trace-meta">Breakpoint: <code>add_shipping -&gt; DT_INSTANT -&gt; page_view</code> &middot; Loss <strong>7.904</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view_item | Time delta: DT_SEC | Surprisal loss: 0.2338 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.234 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: add_to_cart | Time delta: DT_MIN | Surprisal loss: 0.5048 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.505 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: begin_checkout | Time delta: DT_MIN | Surprisal loss: 0.4886 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.489 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #5: add_shipping | Time delta: DT_SEC | Surprisal loss: 0.7618 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.762 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_shipping</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #6: page_view | Time delta: DT_INSTANT | Surprisal loss: 7.9042 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 7.904 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">page_view</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_00266</span>
+                    <span class="trace-meta">Breakpoint: <code>view_item -&gt; DT_SEC -&gt; add_to_cart</code> &middot; Loss <strong>0.854</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: page_view | Time delta: DT_SEC | Surprisal loss: 0.5108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.511 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.0108 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.011 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view_item | Time delta: DT_SEC | Surprisal loss: 0.4558 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.456 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #5: add_to_cart | Time delta: DT_SEC | Surprisal loss: 0.8540 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 0.854 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #6: begin_checkout | Time delta: DT_LONG | Surprisal loss: 3.9922 (P95 baseline: 0.8257)" data-tooltip="Loss: 3.992 (DT_LONG)">
+                    <span class="pill-dt">DT_LONG</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">drop_01033</span>
+                    <span class="trace-meta">Breakpoint: <code>begin_checkout -&gt; DT_SEC -&gt; add_shipping</code> &middot; Loss <strong>0.877</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: page_view | Time delta: DT_START | Surprisal loss: 0.0052 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.005 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">page_view</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view_item | Time delta: DT_SEC | Surprisal loss: 0.2338 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.234 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view_item | Time delta: DT_SEC | Surprisal loss: 0.4494 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.449 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view_item</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #4: add_to_cart | Time delta: DT_SEC | Surprisal loss: 0.6464 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.646 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_to_cart</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: begin_checkout | Time delta: DT_MIN | Surprisal loss: 0.4595 (P95 baseline: 0.8257)" data-tooltip="Loss: 0.460 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">begin_checkout</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #6: add_shipping | Time delta: DT_SEC | Surprisal loss: 0.8769 (P95 baseline: 0.8257) [BREAKPOINT]" data-tooltip="Loss: 0.877 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">add_shipping</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #7: page_view | Time delta: DT_INSTANT | Surprisal loss: 7.4827 (P95 baseline: 0.8257)" data-tooltip="Loss: 7.483 (DT_INSTANT)">
+                    <span class="pill-dt">DT_INSTANT</span>
+                    <span class="pill-ev">page_view</span>
+                </span>
+                </div>
+            </div>
+            
+    </section>
+  </div>
+</body>
+</html>

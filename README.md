@@ -47,6 +47,7 @@ Evaluated via `uv run python scripts/eval_heldout.py` on the 10% held-out valida
 | **Funnel-GPT (4.81M params)** | **`67.04%`** (+5.6 pts) | **`93.80%`** | **`65.89%`** (+10.6 pts) |
 
 - **Leak-free pre-purchase separation (1,214 held-out buyers with `purchase` stripped vs. 1,214 unseen abandoners):** Max surprisal averages `1.572` for buyers vs. `1.989` for abandoners (`ROC-AUC = 0.593`, with zero abandoners seen during training). Most real-world abandoners are normal window-shoppers rather than bug victims, so unsupervised surprisal is best used as a **tail-anomaly UX debugger (`> P95`)** rather than a supervised conversion classifier.
+- **Sample visual reports:** Download and open [`examples/report_real.html`](examples/report_real.html) (174k REES46 sessions) or [`examples/report_synthetic.html`](examples/report_synthetic.html) (5k synthetic sessions with 3 planted UX bugs) directly in any browser.
 
 ### 2. Synthetic Benchmark (5,000 Sessions, 3 Planted UX Bugs)
 On a controlled synthetic dataset (3,500 converting sessions, 1,500 abandoned sessions with 3 planted bugs: a payment error loop, a shipping-to-homepage bounce, and a 10+ minute cart stall), the `mini` model surfaces all three bugs as **#1, #2, and #3**:
