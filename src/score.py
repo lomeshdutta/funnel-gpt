@@ -46,6 +46,7 @@ class BreakpointCluster:
     dt_bucket: str
     breakpoint_event: str
     count: int
+    pct_flagged: float
     pct_dropoffs: float
     mean_surprisal: float
 
@@ -60,6 +61,7 @@ class BreakpointCluster:
             "dt_bucket": self.dt_bucket,
             "breakpoint_event": self.breakpoint_event,
             "count": self.count,
+            "pct_flagged": round(self.pct_flagged, 2),
             "pct_dropoffs": round(self.pct_dropoffs, 2),
             "mean_surprisal": round(self.mean_surprisal, 4),
         }
@@ -272,31 +274,32 @@ def score_non_converting_sessions(
         )
         traces.append(trace)
 
-    # Separate true high-surprisal anomalies (> P95) from low-surprisal casual browsing drop-offs
+    # Cluster ONLY sessions that strictly exceed the session-level P95 threshold.
+    # Never silently fall back to clustering ordinary sessions as anomalies.
     anomalous_traces = [t for t in traces if t.exceeded_threshold]
-    clustering_pool = anomalous_traces if anomalous_traces else traces
 
     cluster_surprisals: dict[tuple[str, str, str], list[float]] = defaultdict(list)
     cluster_traces: dict[tuple[str, str, str], list[SessionTrace]] = defaultdict(list)
-    for trace in clustering_pool:
+    for trace in anomalous_traces:
         key = (trace.prev_event, trace.dt_bucket, trace.breakpoint_event)
         cluster_surprisals[key].append(trace.breakpoint_surprisal)
         cluster_traces[key].append(trace)
 
     total_scored = len(traces)
     anomalous_count = len(anomalous_traces)
-    pct_denom = len(clustering_pool)
     clusters: list[BreakpointCluster] = []
     for (prev_ev, dt_b, bp_ev), vals in cluster_surprisals.items():
         count = len(vals)
-        pct = (100.0 * count / pct_denom) if pct_denom > 0 else 0.0
+        pct_flagged = (100.0 * count / anomalous_count) if anomalous_count > 0 else 0.0
+        pct_all = (100.0 * count / total_scored) if total_scored > 0 else 0.0
         clusters.append(
             BreakpointCluster(
                 prev_event=prev_ev,
                 dt_bucket=dt_b,
                 breakpoint_event=bp_ev,
                 count=count,
-                pct_dropoffs=pct,
+                pct_flagged=pct_flagged,
+                pct_dropoffs=pct_all,
                 mean_surprisal=float(np.mean(vals)),
             )
         )
@@ -305,7 +308,7 @@ def score_non_converting_sessions(
     clusters.sort(key=lambda c: (-c.count, -c.mean_surprisal))
     top_clusters = clusters[:top_k]
 
-    # Select diverse sample traces round-robin across top clusters (up to sample_traces_count)
+    # Select diverse sample traces round-robin across top anomalous clusters (up to sample_traces_count)
     sample_traces: list[SessionTrace] = []
     seen_sids: set[str] = set()
     if top_clusters:
@@ -330,9 +333,9 @@ def score_non_converting_sessions(
                 break
             round_idx += 1
 
-    # Fill remaining slots if fewer than sample_traces_count
+    # Fill remaining slots from highest-surprisal anomalous traces only
     if len(sample_traces) < sample_traces_count:
-        for cand in sorted(clustering_pool, key=lambda t: -t.breakpoint_surprisal):
+        for cand in sorted(anomalous_traces, key=lambda t: -t.breakpoint_surprisal):
             if cand.session_id not in seen_sids:
                 sample_traces.append(cand)
                 seen_sids.add(cand.session_id)

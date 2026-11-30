@@ -1,75 +1,80 @@
 # Funnel-GPT
 
-**An automated QA and session-replay triage engine for product conversion funnels, powered by a from-scratch PyTorch Transformer. No text, no PII, no external APIs.**
+**A zero-PII session-triage prototype for product conversion funnels, powered by a from-scratch PyTorch Transformer. No text, no PII, no external APIs.**
 
 ## The Product Problem
 
-Every product team knows *where* users drop off ("38% abandoned checkout"). Far fewer know *what actually broke* right before they left.
+Every product team knows *where* users drop off ("38% abandoned checkout"). Far fewer know *which sessions to investigate first* to understand what went wrong.
 
 - **Funnel charts** only measure drop-off between steps you already defined.
-- **Crash tools (Sentry, Datadog)** only fire when code throws an error. They miss silent UX friction like a confusing form that freezes users for 10 minutes, or a broken page causing rapid rage-clicking.
-- **Session replays (FullStory, Hotjar)** bury real bugs inside tens of thousands of boring window-shopping sessions.
+- **Crash tools (Sentry, Datadog)** only fire when code throws an error. They miss non-crashing friction like long hesitation gaps or unusual navigation loops.
+- **Session replays (FullStory, Hotjar)** bury unusual journeys inside tens of thousands of ordinary window-shopping sessions.
 
-If a product team plugs Funnel-GPT into their event export (Amplitude, Mixpanel, Segment, or GA4), it does **three concrete jobs**:
-1. **Catches unknown-unknown funnel bugs after a release** (payment loops, broken redirects, dead-end onboarding screens) without writing brittle rules.
-2. **Catches silent latency and rage-click friction** by modeling *both* what users click and how long they wait between clicks.
-3. **Triages session replays automatically**, filtering out normal drop-offs to surface the exact broken transitions and top 10 most abnormal sessions in a standalone HTML report.
+Plugged into any 3-column event export (`session_id`, `timestamp`, `event_name`) from Amplitude, Mixpanel, Segment, or GA4, Funnel-GPT helps a team:
+1. **Prioritize unusual abandoned sessions for investigation** without writing manual SQL or regex rules up front.
+2. **Surface both sequence and timing anomalies** by modeling what users click alongside how long they wait between clicks.
+3. **Export a standalone `report.html`** ranking the top unusual mid-funnel transitions and highlighting the exact flagged step in sample session traces.
 
-Nothing in the codebase is hardcoded to e-commerce. Point it at any 3-column CSV (`session_id`, `timestamp`, `event_name`) from a checkout flow (`--goal purchase`), SaaS onboarding (`--goal workspace_created`), or loan application (`--goal loan_approved`).
+Nothing in `src/` is hardcoded to e-commerce. It runs on any multi-step flow: checkout (`--goal purchase`), SaaS onboarding (`--goal workspace_created`), or loan applications (`--goal loan_approved`).
 
 ## How It Works
 
-Most people think of GPT models as text generators. Underneath, a Transformer is a general-purpose **sequence model** that learns the grammar of any ordered event stream:
+Underneath, a Transformer is a general-purpose **sequence model** that learns the grammar of any ordered event stream:
 
 ```text
 page_view  --(12s)-->  view_item  --(2m)-->  add_to_cart  --(18s)-->  begin_checkout  --(25s)-->  purchase
 ```
 
-Funnel-GPT flips next-token prediction into an unsupervised UX debugger:
+Funnel-GPT turns next-token prediction into an unsupervised session-triage scorer:
 
-1. **Learn the healthy funnel:** Train a pure PyTorch GPT *exclusively* on **converting** sessions. Under the hood, each step is encoded as its elapsed wait-time bucket (`<5s`, `<1m`, `<10m`, `10m+`) paired with the event name.
-2. **Set the normal alarm line (P95):** Measure the 95th-percentile per-event cross-entropy loss (**surprisal**) on held-out converting sessions. By definition, 95% of normal buyer clicks stay below this line.
-3. **Pinpoint mid-funnel breaks:** Score every **abandoned** session click-by-click (skipping Click #0 landing pages by default so marketing/entry traffic does not mask mid-session friction). The first click that crosses the P95 alarm line flags the exact broken transition: `(prev_event -> time_delta -> breakpoint_event)`.
-4. **Render an actionable report:** Cluster the **Top 5 Broken Funnel Transitions** across anomalous drop-offs (`> P95`) and export a zero-dependency `report.html` with color-coded session traces any PM or engineer can open in a browser.
+1. **Learn healthy journeys:** Split converting sessions chronologically **80% train / 10% validation / 10% untouched future test**. Fit the vocabulary and train a pure PyTorch GPT *exclusively* on the chronological 80% converting train split. Each step is encoded as its elapsed wait-time bucket (`<5s`, `<1m`, `<10m`, `10m+`) paired with the event name.
+2. **Calibrate a session-level alarm line (P95):** On the 10% validation converting sessions, take each session's maximum mid-session per-event cross-entropy loss (**surprisal**) and set the 95th percentile as the session-level threshold. Calibrating per *session* (rather than per event) targets a ~5% false-alarm rate on healthy sessions regardless of session length.
+3. **Flag unusual mid-funnel transitions:** Score abandoned sessions step-by-step (skipping Click #0 landing pages by default so entry traffic does not mask mid-session transitions). The first mid-session event crossing the session-level P95 threshold is flagged as `(prev_event -> time_delta -> flagged_event)`. If 0 sessions exceed P95, the report explicitly states 0 anomalies rather than clustering ordinary sessions.
+4. **Render a standalone report:** Cluster the **Top 5 Unusual Mid-Funnel Transitions (Worth Investigating)** showing both `% of Flagged` and `% of All Drop-Offs`, and export a zero-dependency `report.html`.
 
-## Real-World Results
+## Evaluation & Honest Findings
 
-### 1. Real E-Commerce Clickstream (1.07M Events, 174,524 REES46 Sessions)
-Trained the **4.81M-parameter (`medium`)** pure PyTorch GPT (6 layers, 8 heads, 256 emb_dim) on **16,895 converting sessions** across **97 subcategory event tokens** for 5 epochs on Apple Silicon (`mps`):
-- **Convergence:** `val_loss` dropped smoothly from `0.9024` (Epoch 1) to **`0.8251`** (Epoch 5, perplexity `2.28` across 106 tokens vs. `4.66` random guessing; `train_loss = 0.8441`, zero overfitting).
-- **Mid-funnel friction surfaced (`41,329 / 157,629` abandoned sessions exceeded the `2.4068` P95 baseline):**
+### 1. Real E-Commerce Clickstream (1.01M Events, 166,629 Complete REES46 Sessions)
+Streamed the first 150 MB of the public REES46 clickstream dataset with a 30-minute right-censoring buffer (dropping 7,895 incomplete sessions active at the end of the slice so in-progress buyers are not mislabeled as abandoned), yielding **166,629 complete sessions** (`16,425` converting, `150,204` abandoned; `97` subcategory tokens overall, **`87` tokens** in the training-only vocabulary).
+
+Trained the **830,464-parameter (`mini`)** pure PyTorch GPT for 8 epochs on Apple Silicon (`mps`) using the chronological 80/10/10 split (`best_val_loss = 0.8675`, session-level `P95 = 3.8375`), then evaluated on the **strictly untouched final 10% chronological test window** (`>= 2019-11-01T14:50:03Z`, `1,643` future converting sessions, `11,492` clicks, `0` sessions excluded):
+
+- **Test Cross-Entropy:** `0.8495` (uniform random baseline: `ln(87) = 4.4659`)
+- **Test Perplexity:** `2.34` (uniform random baseline: `87.0`)
+
+#### Fair Baseline Comparison (Identical Untouched Test Clicks & Timing Inputs)
+Evaluated via `uv run python scripts/eval_heldout.py`:
+
+| Model | Inputs Used | Next-Click Top-1 | Next-Click Top-3 |
+| :--- | :--- | :---: | :---: |
+| Most-Frequent Event | none | `27.54%` | `n/a` |
+| 1-Step Markov Table | `prev_event` | `63.71%` | `91.82%` |
+| 1-Step Timing-Aware Markov | `(prev_event, observed_dt)` | `64.02%` | `91.64%` |
+| 2-Step Timing-Aware Markov | `(prev2, prev1, observed_dt)` | **`69.00%`** | `93.33%` |
+| **Funnel-GPT (830k params)** | full preceding history + `observed_dt` | `68.41%` | **`93.52%`** |
+
+- **Next Time-Gap (`DT`) Top-1 Accuracy:** `65.19%` vs. `55.73%` most-frequent baseline.
+- **Session-level calibration on the untouched future window:**
+  - Healthy converting sessions flagged (FPR): **`84 / 1,643` (`5.11%`**, matching the ~5% target).
+  - Abandoned sessions flagged: **`2,250 / 21,974` (`10.24%`**, 2.0x the healthy rate).
+  - Pre-purchase max-surprisal ROC-AUC (`purchase` stripped, `1,159` future buyers vs. `1,159` future abandoners): **`0.518`** (`1.303` vs. `1.548`).
+
+#### Key Takeaways & Known Limitations
+1. **A 2-step timing-aware Markov table matches the Transformer on REES46 Top-1 (`69.00%` vs `68.41%`).** Because REES46 only logs 3 raw actions (`view`, `cart`, `purchase`) without checkout/form/error steps, short 2-step history already captures most next-click signal. Transformers become more compelling on deeper multi-step funnels with richer event schemas where n-gram tables grow sparse.
+2. **Unusual transitions are hypotheses for triage, not confirmed UX bugs.** In the REES46 report (`examples/report_real.html`), the top flagged transitions (`view:uncategorized -> DT_SEC/DT_MIN -> view:furniture.living_room / bedroom`, `0.24%-0.33%` of all drop-offs each) reflect category-level sequences that rarely occur among buyers, not proven broken pages. Product IDs are stripped in the zero-PII schema, and terminal stalls (where a user freezes and never clicks again) produce no subsequent event token to score.
+3. **Sample visual reports:** Open [`examples/report_real.html`](examples/report_real.html) (166k complete REES46 sessions) or [`examples/report_synthetic.html`](examples/report_synthetic.html) (noisy synthetic benchmark) in any browser.
+
+### 2. Noisy Synthetic Sanity Benchmark (5,000 Sessions: 70% Harmless Abandoners + 30% Planted Bugs)
+To verify end-to-end anomaly recovery under realistic background noise, `data/generate_sample.py` generates 3,500 converting sessions, **1,050 harmless window-shopping abandoners**, and **450 buggy abandoned sessions** (150 each of a payment error loop, a shipping-to-homepage bounce, and a 10+ minute cart stall):
+
+- **Result:** Session-level P95 (`1.0267`) flagged **exact 450 / 1,500** abandoned sessions (**100% precision, 100% recall, 0 false positives** across the 1,050 harmless abandoners):
   ```text
-  Top 5 Broken Funnel Transitions:
-    1. view:electronics.smartphone -> DT_INSTANT (<5s) -> view:electronics.smartphone  (1,708 sessions | 4.1% | surprisal 2.978)
-    2. view:electronics.smartphone -> DT_LONG (10m+)   -> view:electronics.smartphone  (1,646 sessions | 4.0% | surprisal 2.664)
-    3. view:uncategorized          -> DT_LONG (10m+)   -> view:uncategorized           (1,462 sessions | 3.5% | surprisal 2.527)
-    4. view:electronics.smartphone -> DT_MIN (<10m)    -> view:uncategorized           (1,243 sessions | 3.0% | surprisal 3.118)
-    5. view:uncategorized          -> DT_INSTANT (<5s) -> view:uncategorized           (1,226 sessions | 3.0% | surprisal 2.646)
+  Top 3 Unusual Mid-Funnel Transitions (Worth Investigating):
+    1. add_shipping -> DT_INSTANT -> page_view       (150 sessions | 33.3% of flagged | 10.00% of all drop-offs | mean surprisal 7.095)
+    2. begin_checkout -> DT_INSTANT -> error_payment (150 sessions | 33.3% of flagged | 10.00% of all drop-offs | mean surprisal 6.162)
+    3. add_to_cart -> DT_LONG -> begin_checkout      (150 sessions | 33.3% of flagged | 10.00% of all drop-offs | mean surprisal 3.927)
   ```
-  Skipping Click #0 landing pages cleanly isolated real behavioral friction: rapid `<5s` pogo-sticking on smartphone pages (`#1`), 10+ minute hesitation stalls (`#2`, `#3`), and dead-end navigation dropping out of smartphones into uncategorized catalog pages (`#4`).
-- **Attention specialization:** Inspecting attention weights confirmed automatic head specialization: one head focused primarily on timing tokens (`DT_MIN`, `DT_SEC`, `[START]`) while other heads tracked product category continuity.
-
-### 2. Held-Out Evaluation Scorecard (1,685 Unseen Buyers, 11,142 Clicks)
-Evaluated via `uv run python scripts/eval_heldout.py` on the 10% held-out validation buyers against two simple baselines:
-
-| Model | Next-Click Top-1 | Next-Click Top-3 | Next Time-Gap (`DT`) Top-1 |
-| :--- | :---: | :---: | :---: |
-| Most-Frequent Token Baseline | `26.78%` | `n/a` | `55.31%` |
-| 1-Step Markov Table (last click only) | `61.44%` | `91.80%` | `n/a` |
-| **Funnel-GPT (4.81M params)** | **`67.04%`** (+5.6 pts) | **`93.80%`** | **`65.89%`** (+10.6 pts) |
-
-- **Honest scope check (leak-free pre-purchase separation):** Comparing 1,214 held-out buyers (with `purchase` stripped) against 1,214 unseen abandoners gives `ROC-AUC = 0.593` on max surprisal (`1.572` vs. `1.989`). Most real-world abandoners are normal window-shoppers rather than bug victims, which confirms why Funnel-GPT is best used as a **tail-anomaly UX debugger (`> P95`)** rather than a supervised buy/no-buy classifier.
-- **Sample visual reports:** Open [`examples/report_real.html`](examples/report_real.html) (174k REES46 sessions) or [`examples/report_synthetic.html`](examples/report_synthetic.html) (5k synthetic sessions) in any browser.
-
-### 3. Synthetic Benchmark (5,000 Sessions, 3 Planted UX Bugs)
-On a controlled synthetic dataset (3,500 converting sessions, 1,500 abandoned sessions with 3 planted bugs: a payment error loop, a shipping-to-homepage bounce, and a 10+ minute cart stall), the `mini` model surfaces all three bugs as **#1, #2, and #3**:
-
-```text
-Top 5 Broken Funnel Transitions:
-  1. add_to_cart -> DT_LONG -> begin_checkout      (475 sessions | 31.7% | mean surprisal 4.077)
-  2. begin_checkout -> DT_INSTANT -> error_payment (463 sessions | 30.9% | mean surprisal 6.672)
-  3. add_shipping -> DT_INSTANT -> page_view       (388 sessions | 25.9% | mean surprisal 7.634)
-```
+  *(Note: These planted anomalies have strong signatures and serve as a pipeline sanity check rather than proof of superiority over simple rule-based detectors.)*
 
 ## Quickstart
 
@@ -80,16 +85,17 @@ Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
 uv sync --extra dev
 
 # 2. Train once on healthy traffic, then score new releases without retraining
-uv run funnel-debug train last_month.csv --goal purchase --model-size medium --epochs 5 --artifacts-dir artifacts
+uv run funnel-debug train last_month.csv --goal purchase --model-size mini --epochs 8 --artifacts-dir artifacts
 uv run funnel-debug score this_week.csv --artifacts-dir artifacts --out report.html
 
-# 3. Or run end-to-end on the public REES46 e-commerce slice (~1.07M events / 174k sessions)
+# 3. Reproduce the right-censored REES46 run + untouched chronological test scorecard
 uv run python data/fetch_real_data.py --mb 150 --granularity subcategory --out data/real_ecommerce_events.csv
-uv run funnel-debug run data/real_ecommerce_events.csv --goal purchase --model-size medium --epochs 5 --batch-size 128 --out report_real.html
+uv run funnel-debug run data/real_ecommerce_events.csv --goal purchase --model-size mini --epochs 8 --batch-size 128 --out examples/report_real.html
+uv run python scripts/eval_heldout.py --csv data/real_ecommerce_events.csv --artifacts-dir artifacts
 
-# 4. Or run on the synthetic 3-bug benchmark + unit tests
+# 4. Run the noisy synthetic sanity benchmark + unit tests
 uv run python data/generate_sample.py
-uv run funnel-debug run data/sample_events.csv --goal purchase --epochs 5 --out report.html
+uv run funnel-debug run data/sample_events.csv --goal purchase --epochs 5 --out examples/report_synthetic.html
 uv run pytest
 ```
 
@@ -105,23 +111,23 @@ Zero PII required. Point `funnel-debug` at any 3-column CSV:
 
 ## Architecture & Project Structure
 
-Pure PyTorch implementation (`LayerNorm`, `GELU`, `FeedForward`, causal `MultiHeadAttention`, `TransformerBlock`, `GPTModel`) with cosine LR decay, gradient clipping, and best-validation checkpointing. Auto-detects Apple Silicon (`mps`), CUDA, or CPU, with zero `transformers`, `tiktoken`, or external LLM API dependencies.
+Pure PyTorch implementation (`LayerNorm`, `GELU`, `FeedForward`, causal `MultiHeadAttention`, `TransformerBlock`, `GPTModel`) with two presets (`mini`: ~830k params; `medium`: ~4.8M params), cosine LR decay, gradient clipping, and best-validation checkpointing. Auto-detects Apple Silicon (`mps`), CUDA, or CPU, with zero `transformers`, `tiktoken`, or external LLM API dependencies.
 
 ```text
 ├── data/
-│   ├── fetch_real_data.py    # Streams a zero-PII slice of the public REES46 dataset
-│   └── generate_sample.py    # Generates 5,000 synthetic sessions with 3 planted UX bugs
+│   ├── fetch_real_data.py    # Right-censored slice loader for the public REES46 dataset
+│   └── generate_sample.py    # Noisy synthetic benchmark (70% harmless abandoners + 30% planted bugs)
 ├── examples/
-│   ├── report_real.html      # Sample diagnostic report (174k REES46 sessions)
-│   └── report_synthetic.html # Sample diagnostic report (5k synthetic sessions)
+│   ├── report_real.html      # Sample diagnostic report (166k complete REES46 sessions)
+│   └── report_synthetic.html # Sample diagnostic report (5k noisy synthetic sessions)
 ├── scripts/
-│   └── eval_heldout.py       # Reproducible held-out accuracy & ROC-AUC evaluation
+│   └── eval_heldout.py       # Untouched chronological test-set & timing-aware baseline evaluation
 ├── src/
 │   ├── tokenizer.py          # Chronological sorting + [DT_BUCKET, event_name] tokenizer
 │   ├── dataset.py            # Sliding-window next-token Dataset & padded DataLoader
 │   ├── model.py              # From-scratch PyTorch GPTModel (mini & medium presets)
-│   ├── train.py              # Happy-path training loop + cosine LR + validation P95 threshold
-│   ├── score.py              # Batched surprisal scoring & mid-funnel breakpoint clustering
+│   ├── train.py              # Chronological 80/10/10 split + session-level P95 calibration
+│   ├── score.py              # Batched surprisal scoring & mid-funnel transition clustering
 │   ├── report.py             # Standalone HTML/CSS report generator
 │   └── cli.py                # `funnel-debug` CLI (`run`, `train`, `score`)
 └── tests/

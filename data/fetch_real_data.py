@@ -14,9 +14,12 @@ from __future__ import annotations
 import argparse
 from collections import Counter, defaultdict
 import csv
+from datetime import timedelta
 import io
 from pathlib import Path
 import urllib.request
+
+from src.tokenizer import parse_timestamp
 
 DATASET_URL = (
     "https://huggingface.co/datasets/"
@@ -92,9 +95,25 @@ def fetch_real_ecommerce_csv(
         event_name = _make_event_name(ev_type, cat, granularity)
         sessions[sid].append((ts, event_name))
 
-    filtered = {
-        sid: evs for sid, evs in sessions.items() if len(evs) >= min_events_per_session
-    }
+    # Right-censoring guard: drop sessions active in the final 30 minutes of the byte-prefix
+    # slice so incomplete sessions are not mislabeled as abandoned before their eventual purchase.
+    max_ts = max(
+        parse_timestamp(ts)
+        for evs in sessions.values()
+        for ts, _ in evs
+    )
+    censor_cutoff = max_ts - timedelta(minutes=30)
+
+    filtered: dict[str, list[tuple[str, str]]] = {}
+    dropped_censored = 0
+    for sid, evs in sessions.items():
+        if len(evs) < min_events_per_session:
+            continue
+        last_ts = max(parse_timestamp(ts) for ts, _ in evs)
+        if last_ts > censor_cutoff:
+            dropped_censored += 1
+            continue
+        filtered[sid] = evs
 
     out = Path(output_path)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -114,8 +133,9 @@ def fetch_real_ecommerce_csv(
     total_sessions = len(filtered)
     total_events = sum(event_counts.values())
     print(
-        f"[fetch_real_data] Wrote {total_sessions:,} real sessions "
+        f"[fetch_real_data] Wrote {total_sessions:,} complete real sessions "
         f"({converting_count:,} converting, {total_sessions - converting_count:,} abandoned; "
+        f"dropped {dropped_censored:,} right-censored sessions in final 30m; "
         f"{total_events:,} total events, {len(event_counts)} unique event tokens) -> {out}"
     )
     return out

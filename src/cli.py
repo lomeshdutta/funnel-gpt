@@ -74,11 +74,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _print_top_transitions(score_result: dict) -> None:
     top = score_result["top_transitions"]
-    print(f"\nTop {len(top)} Broken Funnel Transitions:")
+    if not top:
+        print("\nTop Unusual Mid-Funnel Transitions: 0 sessions exceeded the session-level P95 threshold.")
+        return
+    print(f"\nTop {len(top)} Unusual Mid-Funnel Transitions (Worth Investigating):")
     for rank, cluster in enumerate(top, start=1):
         print(
             f"  {rank}. {cluster.transition_label}  "
-            f"({cluster.count:,} sessions | {cluster.pct_dropoffs:.1f}% | mean surprisal {cluster.mean_surprisal:.3f})"
+            f"({cluster.count:,} sessions | {cluster.pct_flagged:.1f}% of flagged | "
+            f"{cluster.pct_dropoffs:.2f}% of all drop-offs | mean surprisal {cluster.mean_surprisal:.3f})"
         )
 
 

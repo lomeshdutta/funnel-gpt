@@ -35,7 +35,7 @@ def render_html_report(
             prev_ev = html.escape(cluster.prev_event)
             dt_b = html.escape(cluster.dt_bucket)
             bp_ev = html.escape(cluster.breakpoint_event)
-            bar_w = min(100.0, max(2.0, cluster.pct_dropoffs))
+            bar_w = min(100.0, max(2.0, cluster.pct_flagged))
             table_rows_parts.append(
                 f"""
                 <tr>
@@ -50,10 +50,11 @@ def render_html_report(
                     <td class="num-cell">{cluster.count:,}</td>
                     <td class="pct-cell">
                         <div class="pct-wrap">
-                            <span>{cluster.pct_dropoffs:.1f}%</span>
+                            <span>{cluster.pct_flagged:.1f}%</span>
                             <div class="bar-track"><div class="bar-fill" style="width: {bar_w:.1f}%;"></div></div>
                         </div>
                     </td>
+                    <td class="num-cell">{cluster.pct_dropoffs:.2f}%</td>
                     <td class="num-cell"><span class="loss-badge">{cluster.mean_surprisal:.3f}</span></td>
                 </tr>
                 """
@@ -61,7 +62,7 @@ def render_html_report(
         table_rows_html = "\n".join(table_rows_parts)
     else:
         table_rows_html = (
-            '<tr><td colspan="5" class="empty-state">No abandoned sessions found to score.</td></tr>'
+            '<tr><td colspan="6" class="empty-state">0 abandoned sessions exceeded the session-level P95 surprisal threshold.</td></tr>'
         )
 
     # Build Color-Coded Session Traces
@@ -449,15 +450,16 @@ def render_html_report(
     </section>
 
     <section>
-      <h2>2. Top 5 Broken Funnel Transitions</h2>
+      <h2>2. Top 5 Unusual Mid-Funnel Transitions (Worth Investigating)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Rank</th>
-              <th>Transition (Prev &rarr; Time Delta &rarr; Breakpoint)</th>
-              <th>Affected Sessions</th>
-              <th>% of Drop-Offs</th>
+              <th>Transition (Prev &rarr; Time Delta &rarr; Flagged Event)</th>
+              <th>Flagged Sessions</th>
+              <th>% of Flagged</th>
+              <th>% of All Drop-Offs</th>
               <th>Mean Surprisal</th>
             </tr>
           </thead>

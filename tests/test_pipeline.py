@@ -66,7 +66,7 @@ def test_end_to_end_pipeline_surfaces_planted_bugs(tmp_path: Path) -> None:
     assert report_path.exists()
     html_content = report_path.read_text(encoding="utf-8")
     assert "Funnel-GPT Diagnostic Report" in html_content
-    assert "Top 5 Broken Funnel Transitions" in html_content
+    assert "Top 5 Unusual Mid-Funnel Transitions" in html_content
     assert "Color-Coded Session Traces" in html_content
 
     # Verify separate train + score workflow without retraining

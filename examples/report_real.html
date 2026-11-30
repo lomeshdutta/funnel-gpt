@@ -315,42 +315,43 @@
       <div class="summary-grid">
         <div class="metric-card">
           <div class="metric-label">Total Sessions</div>
-          <div class="metric-value">174,524</div>
-          <div class="metric-sub">16,895 converting / 157,629 dropped</div>
+          <div class="metric-value">166,629</div>
+          <div class="metric-sub">16,425 converting / 150,204 dropped</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">Conversion Rate</div>
-          <div class="metric-value">9.68%</div>
+          <div class="metric-value">9.86%</div>
           <div class="metric-sub">Goal: purchase</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">Model Parameters</div>
-          <div class="metric-value">4,812,288</div>
-          <div class="metric-sub">Vocab size: 88</div>
+          <div class="metric-value">830,464</div>
+          <div class="metric-sub">Vocab size: 87</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">Final Train / Val Loss</div>
-          <div class="metric-value">0.844 / 0.825</div>
-          <div class="metric-sub">5 epochs (AdamW)</div>
+          <div class="metric-value">0.879 / 0.868</div>
+          <div class="metric-sub">8 epochs (AdamW)</div>
         </div>
         <div class="metric-card">
           <div class="metric-label">P95 Surprisal Threshold</div>
-          <div class="metric-value">2.407</div>
+          <div class="metric-value">3.837</div>
           <div class="metric-sub">Validation happy-path baseline</div>
         </div>
       </div>
     </section>
 
     <section>
-      <h2>2. Top 5 Broken Funnel Transitions</h2>
+      <h2>2. Top 5 Unusual Mid-Funnel Transitions (Worth Investigating)</h2>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Rank</th>
-              <th>Transition (Prev &rarr; Time Delta &rarr; Breakpoint)</th>
-              <th>Affected Sessions</th>
-              <th>% of Drop-Offs</th>
+              <th>Transition (Prev &rarr; Time Delta &rarr; Flagged Event)</th>
+              <th>Flagged Sessions</th>
+              <th>% of Flagged</th>
+              <th>% of All Drop-Offs</th>
               <th>Mean Surprisal</th>
             </tr>
           </thead>
@@ -359,40 +360,42 @@
                 <tr>
                     <td class="rank-cell">#1</td>
                     <td class="transition-cell">
-                        <span class="tok tok-ev">view:electronics.smartphone</span>
+                        <span class="tok tok-ev">view:uncategorized</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-dt">DT_INSTANT</span>
+                        <span class="tok tok-dt">DT_SEC</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-bp">view:electronics.smartphone</span>
+                        <span class="tok tok-bp">view:furniture.living_room</span>
                     </td>
-                    <td class="num-cell">1,708</td>
+                    <td class="num-cell">498</td>
                     <td class="pct-cell">
                         <div class="pct-wrap">
-                            <span>4.1%</span>
-                            <div class="bar-track"><div class="bar-fill" style="width: 4.1%;"></div></div>
+                            <span>3.4%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 3.4%;"></div></div>
                         </div>
                     </td>
-                    <td class="num-cell"><span class="loss-badge">2.978</span></td>
+                    <td class="num-cell">0.33%</td>
+                    <td class="num-cell"><span class="loss-badge">3.984</span></td>
                 </tr>
                 
 
                 <tr>
                     <td class="rank-cell">#2</td>
                     <td class="transition-cell">
-                        <span class="tok tok-ev">view:electronics.smartphone</span>
+                        <span class="tok tok-ev">view:uncategorized</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-dt">DT_LONG</span>
+                        <span class="tok tok-dt">DT_MIN</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-bp">view:electronics.smartphone</span>
+                        <span class="tok tok-bp">view:furniture.living_room</span>
                     </td>
-                    <td class="num-cell">1,646</td>
+                    <td class="num-cell">470</td>
                     <td class="pct-cell">
                         <div class="pct-wrap">
-                            <span>4.0%</span>
-                            <div class="bar-track"><div class="bar-fill" style="width: 4.0%;"></div></div>
+                            <span>3.2%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 3.2%;"></div></div>
                         </div>
                     </td>
-                    <td class="num-cell"><span class="loss-badge">2.664</span></td>
+                    <td class="num-cell">0.31%</td>
+                    <td class="num-cell"><span class="loss-badge">3.950</span></td>
                 </tr>
                 
 
@@ -401,38 +404,40 @@
                     <td class="transition-cell">
                         <span class="tok tok-ev">view:uncategorized</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-dt">DT_LONG</span>
+                        <span class="tok tok-dt">DT_MIN</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-bp">view:uncategorized</span>
+                        <span class="tok tok-bp">view:furniture.bedroom</span>
                     </td>
-                    <td class="num-cell">1,462</td>
+                    <td class="num-cell">430</td>
                     <td class="pct-cell">
                         <div class="pct-wrap">
-                            <span>3.5%</span>
-                            <div class="bar-track"><div class="bar-fill" style="width: 3.5%;"></div></div>
+                            <span>2.9%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 2.9%;"></div></div>
                         </div>
                     </td>
-                    <td class="num-cell"><span class="loss-badge">2.527</span></td>
+                    <td class="num-cell">0.29%</td>
+                    <td class="num-cell"><span class="loss-badge">4.057</span></td>
                 </tr>
                 
 
                 <tr>
                     <td class="rank-cell">#4</td>
                     <td class="transition-cell">
-                        <span class="tok tok-ev">view:electronics.smartphone</span>
+                        <span class="tok tok-ev">view:uncategorized</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-dt">DT_MIN</span>
+                        <span class="tok tok-dt">DT_SEC</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-bp">view:uncategorized</span>
+                        <span class="tok tok-bp">view:furniture.bedroom</span>
                     </td>
-                    <td class="num-cell">1,243</td>
+                    <td class="num-cell">385</td>
                     <td class="pct-cell">
                         <div class="pct-wrap">
-                            <span>3.0%</span>
-                            <div class="bar-track"><div class="bar-fill" style="width: 3.0%;"></div></div>
+                            <span>2.6%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 2.6%;"></div></div>
                         </div>
                     </td>
-                    <td class="num-cell"><span class="loss-badge">3.118</span></td>
+                    <td class="num-cell">0.26%</td>
+                    <td class="num-cell"><span class="loss-badge">4.075</span></td>
                 </tr>
                 
 
@@ -441,18 +446,19 @@
                     <td class="transition-cell">
                         <span class="tok tok-ev">view:uncategorized</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-dt">DT_INSTANT</span>
+                        <span class="tok tok-dt">DT_MIN</span>
                         <span class="arrow">&rarr;</span>
-                        <span class="tok tok-bp">view:uncategorized</span>
+                        <span class="tok tok-bp">view:auto.accessories</span>
                     </td>
-                    <td class="num-cell">1,226</td>
+                    <td class="num-cell">362</td>
                     <td class="pct-cell">
                         <div class="pct-wrap">
-                            <span>3.0%</span>
-                            <div class="bar-track"><div class="bar-fill" style="width: 3.0%;"></div></div>
+                            <span>2.4%</span>
+                            <div class="bar-track"><div class="bar-fill" style="width: 2.4%;"></div></div>
                         </div>
                     </td>
-                    <td class="num-cell"><span class="loss-badge">2.646</span></td>
+                    <td class="num-cell">0.24%</td>
+                    <td class="num-cell"><span class="loss-badge">3.939</span></td>
                 </tr>
                 
           </tbody>
@@ -470,31 +476,31 @@
       
             <div class="trace-card">
                 <div class="trace-header">
-                    <span class="trace-sid">04b7b6c1-4aa9-4ff3-9261-24ebb8e9ce45</span>
-                    <span class="trace-meta">Breakpoint: <code>view:electronics.smartphone -&gt; DT_INSTANT -&gt; view:electronics.smartphone</code> &middot; Loss <strong>3.443</strong></span>
+                    <span class="trace-sid">95982b96-3cf7-4eea-a968-f0955f418279</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_SEC -&gt; view:furniture.living_room</code> &middot; Loss <strong>4.133</strong></span>
                 </div>
                 <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:electronics.smartphone | Time delta: DT_START | Surprisal loss: 0.4054 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.405 (DT_START)">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
                     <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6061 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.606 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.4286 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.429 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #4: cart:electronics.smartphone | Time delta: DT_MIN | Surprisal loss: 1.7199 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.720 (DT_MIN)">
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.7797 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.780 (DT_MIN)">
                     <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: cart:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 1.0737 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.074 (DT_SEC)">
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4622 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.462 (DT_SEC)">
                     <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #6: view:electronics.smartphone | Time delta: DT_MIN | Surprisal loss: 1.8539 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.854 (DT_MIN)">
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.6906 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.691 (DT_MIN)">
                     <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #7: view:electronics.smartphone | Time delta: DT_INSTANT | Surprisal loss: 3.4431 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 3.443 (DT_INSTANT)">
-                    <span class="pill-dt">DT_INSTANT</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.6054 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.605 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.5708 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.571 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #7: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 4.1333 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.133 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
                 </span>
                 </div>
             </div>
@@ -502,72 +508,44 @@
 
             <div class="trace-card">
                 <div class="trace-header">
-                    <span class="trace-sid">276411f1-d103-47d6-a1bc-0663137a8386</span>
-                    <span class="trace-meta">Breakpoint: <code>view:electronics.smartphone -&gt; DT_LONG -&gt; view:electronics.smartphone</code> &middot; Loss <strong>2.892</strong></span>
+                    <span class="trace-sid">33588cfc-f58a-4215-a67d-683a8761cc42</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_MIN -&gt; view:furniture.living_room</code> &middot; Loss <strong>4.272</strong></span>
                 </div>
                 <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:electronics.smartphone | Time delta: DT_START | Surprisal loss: 0.4054 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.405 (DT_START)">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
                     <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: cart:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6826 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.683 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 1.4452 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.445 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #4: view:electronics.smartphone | Time delta: DT_LONG | Surprisal loss: 2.8923 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 2.892 (DT_LONG)">
-                    <span class="pill-dt">DT_LONG</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.5773 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.577 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span>
-                </div>
-            </div>
-            
-
-            <div class="trace-card">
-                <div class="trace-header">
-                    <span class="trace-sid">e55cd98f-5df6-4d57-ae10-ecd3c6441833</span>
-                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_LONG -&gt; view:uncategorized</code> &middot; Loss <strong>2.892</strong></span>
-                </div>
-                <div class="trace-pills">
-                    <span class="pill pill-elevated" title="Event #1: view:electronics.clocks | Time delta: DT_START | Surprisal loss: 1.8566 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.857 (DT_START)">
-                    <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:electronics.clocks</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 2.3979 (P95 baseline: 2.4068)" data-tooltip="Loss: 2.398 (DT_SEC)">
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4915 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.492 (DT_SEC)">
                     <span class="pill-dt">DT_SEC</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4183 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.418 (DT_SEC)">
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3259 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.326 (DT_SEC)">
                     <span class="pill-dt">DT_SEC</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #4: view:uncategorized | Time delta: DT_LONG | Surprisal loss: 2.8916 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 2.892 (DT_LONG)">
-                    <span class="pill-dt">DT_LONG</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2892 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.289 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span>
-                </div>
-            </div>
-            
-
-            <div class="trace-card">
-                <div class="trace-header">
-                    <span class="trace-sid">6b585e2c-75a9-4600-aa13-6d54e0d07d32</span>
-                    <span class="trace-meta">Breakpoint: <code>view:electronics.smartphone -&gt; DT_MIN -&gt; view:uncategorized</code> &middot; Loss <strong>3.673</strong></span>
-                </div>
-                <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:electronics.smartphone | Time delta: DT_START | Surprisal loss: 0.4054 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.405 (DT_START)">
-                    <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: cart:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6826 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.683 (DT_SEC)">
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2373 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.237 (DT_SEC)">
                     <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 1.4452 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.445 (DT_SEC)">
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1851 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.185 (DT_SEC)">
                     <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #4: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 3.6733 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 3.673 (DT_MIN)">
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1942 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.194 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #8: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 4.2718 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.272 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 1.2444 (P95 baseline: 3.8375)" data-tooltip="Loss: 1.244 (DT_MIN)">
                     <span class="pill-dt">DT_MIN</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 1.2919 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.292 (DT_MIN)">
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.8165 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.816 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #11: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3768 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.377 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #12: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.6917 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.692 (DT_MIN)">
                     <span class="pill-dt">DT_MIN</span>
                     <span class="pill-ev">view:uncategorized</span>
                 </span>
@@ -577,23 +555,347 @@
 
             <div class="trace-card">
                 <div class="trace-header">
-                    <span class="trace-sid">3d065ae0-cc4c-4dcd-b31c-f6a71f1e8147</span>
-                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_INSTANT -&gt; view:uncategorized</code> &middot; Loss <strong>2.881</strong></span>
+                    <span class="trace-sid">0412522c-faad-4f04-961a-33e0eb5f0703</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_MIN -&gt; view:furniture.bedroom</code> &middot; Loss <strong>4.597</strong></span>
                 </div>
                 <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.6923 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.692 (DT_START)">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
                     <span class="pill-dt">DT_START</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: cart:uncategorized | Time delta: DT_SEC | Surprisal loss: 1.6326 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.633 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">cart:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 1.3567 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.357 (DT_SEC)">
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4915 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.492 (DT_SEC)">
                     <span class="pill-dt">DT_SEC</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #4: view:uncategorized | Time delta: DT_INSTANT | Surprisal loss: 2.8809 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 2.881 (DT_INSTANT)">
-                    <span class="pill-dt">DT_INSTANT</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3259 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.326 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4518 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.452 (DT_SEC)">
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2892 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.289 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2373 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.237 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1851 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.185 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1942 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.194 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1742 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.174 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1592 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.159 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1678 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.168 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #11: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1569 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.157 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #12: view:furniture.bedroom | Time delta: DT_MIN | Surprisal loss: 4.5970 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.597 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.bedroom</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">08ae68db-7dc0-4332-baf8-e7452b1208c1</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_SEC -&gt; view:furniture.bedroom</code> &middot; Loss <strong>4.361</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.7797 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.780 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4622 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.462 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3880 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.388 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3212 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.321 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.8166 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.817 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3220 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.322 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.7501 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.750 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3111 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.311 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.6645 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.664 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #11: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3096 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.310 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #12: view:furniture.bedroom | Time delta: DT_SEC | Surprisal loss: 4.3613 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.361 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.bedroom</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">a4e25b84-6dc4-45d9-844c-9990557f8329</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_MIN -&gt; view:auto.accessories</code> &middot; Loss <strong>4.354</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4915 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.492 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3259 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.326 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2892 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.289 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2373 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.237 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1851 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.185 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1942 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.194 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1742 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.174 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1592 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.159 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1678 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.168 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #11: view:auto.accessories | Time delta: DT_MIN | Surprisal loss: 4.3540 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.354 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #12: view:auto.accessories | Time delta: DT_SEC | Surprisal loss: 0.5893 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.589 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #13: view:auto.accessories | Time delta: DT_SEC | Surprisal loss: 0.3623 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.362 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #14: view:auto.accessories | Time delta: DT_SEC | Surprisal loss: 0.3325 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.333 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #15: view:auto.accessories | Time delta: DT_MIN | Surprisal loss: 1.0304 (P95 baseline: 3.8375)" data-tooltip="Loss: 1.030 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">10726518-3d88-4ab3-9722-ff64ca37edd9</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_SEC -&gt; view:furniture.living_room</code> &middot; Loss <strong>4.100</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.7797 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.780 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #3: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 4.0996 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.100 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 0.8694 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.869 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 0.5095 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.509 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 0.5037 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.504 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 0.4367 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.437 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 0.4345 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.435 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 0.4385 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.439 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 0.4718 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.472 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #11: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 0.4599 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.460 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #12: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 0.4372 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.437 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #13: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 0.4287 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.429 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #14: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 0.4002 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.400 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #15: view:furniture.living_room | Time delta: DT_SEC | Surprisal loss: 0.3753 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.375 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">240e06a9-791e-475c-9f24-2b1fb8ddd7ba</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_MIN -&gt; view:furniture.living_room</code> &middot; Loss <strong>4.222</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4915 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.492 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3259 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.326 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2892 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.289 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2373 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.237 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1851 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.185 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1942 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.194 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1742 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.174 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #9: view:furniture.living_room | Time delta: DT_MIN | Surprisal loss: 4.2223 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.222 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">8531cd42-82b3-436a-85f3-c81445733d10</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_MIN -&gt; view:furniture.bedroom</code> &middot; Loss <strong>4.597</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4915 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.492 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3259 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.326 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2892 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.289 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2373 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.237 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1851 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.185 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1942 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.194 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1742 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.174 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1592 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.159 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1678 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.168 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #11: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1569 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.157 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #12: view:furniture.bedroom | Time delta: DT_MIN | Surprisal loss: 4.5970 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.597 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:furniture.bedroom</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #13: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 1.1740 (P95 baseline: 3.8375)" data-tooltip="Loss: 1.174 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #14: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3109 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.311 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #15: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.9231 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.923 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #16: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.7923 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.792 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span>
+                </div>
+            </div>
+            
+
+            <div class="trace-card">
+                <div class="trace-header">
+                    <span class="trace-sid">1927154d-8b3c-4c64-aa17-d7a6b1482ff7</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_SEC -&gt; view:furniture.bedroom</code> &middot; Loss <strong>4.340</strong></span>
+                </div>
+                <div class="trace-pills">
+                    <span class="pill pill-normal" title="Event #1: view:furniture.living_room | Time delta: DT_START | Surprisal loss: 2.5029 (P95 baseline: 3.8375)" data-tooltip="Loss: 2.503 (DT_START)">
+                    <span class="pill-dt">DT_START</span>
+                    <span class="pill-ev">view:furniture.living_room</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 1.8815 (P95 baseline: 3.8375)" data-tooltip="Loss: 1.881 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.6165 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.616 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.5738 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.574 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.5412 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.541 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4422 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.442 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.5599 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.560 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4315 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.432 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 0.5780 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.578 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4335 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.434 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #11: view:furniture.bedroom | Time delta: DT_SEC | Surprisal loss: 4.3403 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.340 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:furniture.bedroom</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #12: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.6333 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.633 (DT_SEC)">
                     <span class="pill-dt">DT_SEC</span>
                     <span class="pill-ev">view:uncategorized</span>
                 </span>
@@ -603,195 +905,61 @@
 
             <div class="trace-card">
                 <div class="trace-header">
-                    <span class="trace-sid">dfe497dc-2992-4d77-8d3f-ed3f935124c0</span>
-                    <span class="trace-meta">Breakpoint: <code>view:electronics.smartphone -&gt; DT_INSTANT -&gt; view:electronics.smartphone</code> &middot; Loss <strong>3.356</strong></span>
+                    <span class="trace-sid">9c1293b4-9d44-4ba6-9453-948c5845171e</span>
+                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_MIN -&gt; view:auto.accessories</code> &middot; Loss <strong>4.354</strong></span>
                 </div>
                 <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:electronics.smartphone | Time delta: DT_START | Surprisal loss: 0.4054 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.405 (DT_START)">
-                    <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6061 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.606 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.4286 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.429 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.3484 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.348 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.3045 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.305 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:electronics.smartphone | Time delta: DT_MIN | Surprisal loss: 1.1450 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.145 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #7: view:electronics.smartphone | Time delta: DT_LONG | Surprisal loss: 2.3551 (P95 baseline: 2.4068)" data-tooltip="Loss: 2.355 (DT_LONG)">
-                    <span class="pill-dt">DT_LONG</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.3298 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.330 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.2972 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.297 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.2786 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.279 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #11: cart:electronics.smartphone | Time delta: DT_MIN | Surprisal loss: 1.8433 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.843 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #12: view:electronics.smartphone | Time delta: DT_MIN | Surprisal loss: 1.6589 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.659 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #13: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.5577 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.558 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #14: cart:electronics.smartphone | Time delta: DT_MIN | Surprisal loss: 1.5106 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.511 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #15: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 1.0962 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.096 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #16: view:electronics.smartphone | Time delta: DT_INSTANT | Surprisal loss: 3.3559 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 3.356 (DT_INSTANT)">
-                    <span class="pill-dt">DT_INSTANT</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #17: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6728 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.673 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span>
-                </div>
-            </div>
-            
-
-            <div class="trace-card">
-                <div class="trace-header">
-                    <span class="trace-sid">8c13d337-6eed-44de-aee1-7e468a4818a7</span>
-                    <span class="trace-meta">Breakpoint: <code>view:electronics.smartphone -&gt; DT_LONG -&gt; view:electronics.smartphone</code> &middot; Loss <strong>2.884</strong></span>
-                </div>
-                <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:electronics.smartphone | Time delta: DT_START | Surprisal loss: 0.4054 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.405 (DT_START)">
-                    <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6061 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.606 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: cart:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.8257 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.826 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: cart:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 1.0936 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.094 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 1.4165 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.416 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6226 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.623 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #7: view:electronics.smartphone | Time delta: DT_LONG | Surprisal loss: 2.8835 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 2.884 (DT_LONG)">
-                    <span class="pill-dt">DT_LONG</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span>
-                </div>
-            </div>
-            
-
-            <div class="trace-card">
-                <div class="trace-header">
-                    <span class="trace-sid">7fa536b2-0449-439e-8318-2ca0365f414a</span>
-                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_LONG -&gt; view:uncategorized</code> &middot; Loss <strong>2.842</strong></span>
-                </div>
-                <div class="trace-pills">
-                    <span class="pill pill-elevated" title="Event #1: view:furniture.kitchen | Time delta: DT_START | Surprisal loss: 2.7244 (P95 baseline: 2.4068)" data-tooltip="Loss: 2.724 (DT_START)">
-                    <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:furniture.kitchen</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 2.3396 (P95 baseline: 2.4068)" data-tooltip="Loss: 2.340 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4474 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.447 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #4: view:uncategorized | Time delta: DT_LONG | Surprisal loss: 2.8417 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 2.842 (DT_LONG)">
-                    <span class="pill-dt">DT_LONG</span>
-                    <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #5: view:electronics.video | Time delta: DT_MIN | Surprisal loss: 3.8177 (P95 baseline: 2.4068)" data-tooltip="Loss: 3.818 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:electronics.video | Time delta: DT_MIN | Surprisal loss: 1.1582 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.158 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:electronics.video | Time delta: DT_SEC | Surprisal loss: 0.4236 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.424 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:electronics.video | Time delta: DT_SEC | Surprisal loss: 0.3323 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.332 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #9: view:electronics.video | Time delta: DT_INSTANT | Surprisal loss: 2.4784 (P95 baseline: 2.4068)" data-tooltip="Loss: 2.478 (DT_INSTANT)">
-                    <span class="pill-dt">DT_INSTANT</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:electronics.video | Time delta: DT_MIN | Surprisal loss: 0.8054 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.805 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #11: view:electronics.video | Time delta: DT_SEC | Surprisal loss: 0.2903 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.290 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #12: view:electronics.video | Time delta: DT_SEC | Surprisal loss: 0.3175 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.318 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #13: view:electronics.video | Time delta: DT_MIN | Surprisal loss: 0.8383 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.838 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #14: view:electronics.video | Time delta: DT_SEC | Surprisal loss: 0.2932 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.293 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #15: view:electronics.video | Time delta: DT_MIN | Surprisal loss: 0.7801 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.780 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #16: view:electronics.video | Time delta: DT_SEC | Surprisal loss: 0.2777 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.278 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #17: view:electronics.video | Time delta: DT_SEC | Surprisal loss: 0.2560 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.256 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.video</span>
-                </span>
-                </div>
-            </div>
-            
-
-            <div class="trace-card">
-                <div class="trace-header">
-                    <span class="trace-sid">3abcce95-db06-4f72-8016-b787ebb93035</span>
-                    <span class="trace-meta">Breakpoint: <code>view:electronics.smartphone -&gt; DT_MIN -&gt; view:uncategorized</code> &middot; Loss <strong>3.673</strong></span>
-                </div>
-                <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:electronics.smartphone | Time delta: DT_START | Surprisal loss: 0.4054 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.405 (DT_START)">
-                    <span class="pill-dt">DT_START</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: cart:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 0.6826 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.683 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">cart:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:electronics.smartphone | Time delta: DT_SEC | Surprisal loss: 1.4452 (P95 baseline: 2.4068)" data-tooltip="Loss: 1.445 (DT_SEC)">
-                    <span class="pill-dt">DT_SEC</span>
-                    <span class="pill-ev">view:electronics.smartphone</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #4: view:uncategorized | Time delta: DT_MIN | Surprisal loss: 3.6733 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 3.673 (DT_MIN)">
-                    <span class="pill-dt">DT_MIN</span>
-                    <span class="pill-ev">view:uncategorized</span>
-                </span>
-                </div>
-            </div>
-            
-
-            <div class="trace-card">
-                <div class="trace-header">
-                    <span class="trace-sid">341a87d8-8cf4-4b4a-8b7d-749380697af1</span>
-                    <span class="trace-meta">Breakpoint: <code>view:uncategorized -&gt; DT_INSTANT -&gt; view:uncategorized</code> &middot; Loss <strong>2.855</strong></span>
-                </div>
-                <div class="trace-pills">
-                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.6923 (P95 baseline: 2.4068)" data-tooltip="Loss: 0.692 (DT_START)">
+                    <span class="pill pill-normal" title="Event #1: view:uncategorized | Time delta: DT_START | Surprisal loss: 0.7083 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.708 (DT_START)">
                     <span class="pill-dt">DT_START</span>
                     <span class="pill-ev">view:uncategorized</span>
-                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #2: view:uncategorized | Time delta: DT_INSTANT | Surprisal loss: 2.8549 (P95 baseline: 2.4068) [BREAKPOINT]" data-tooltip="Loss: 2.855 (DT_INSTANT)">
-                    <span class="pill-dt">DT_INSTANT</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #2: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.4915 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.492 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
                     <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #3: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.3259 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.326 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #4: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2892 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.289 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #5: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.2373 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.237 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #6: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1851 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.185 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #7: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1942 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.194 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #8: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1742 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.174 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #9: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1592 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.159 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #10: view:uncategorized | Time delta: DT_SEC | Surprisal loss: 0.1678 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.168 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:uncategorized</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-breakpoint" title="Event #11: view:auto.accessories | Time delta: DT_MIN | Surprisal loss: 4.3540 (P95 baseline: 3.8375) [BREAKPOINT]" data-tooltip="Loss: 4.354 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #12: view:auto.accessories | Time delta: DT_SEC | Surprisal loss: 0.5893 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.589 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #13: view:auto.accessories | Time delta: DT_SEC | Surprisal loss: 0.3623 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.362 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #14: view:auto.accessories | Time delta: DT_SEC | Surprisal loss: 0.3325 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.333 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #15: view:auto.accessories | Time delta: DT_SEC | Surprisal loss: 0.2740 (P95 baseline: 3.8375)" data-tooltip="Loss: 0.274 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:auto.accessories</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-elevated" title="Event #16: view:electronics.audio | Time delta: DT_MIN | Surprisal loss: 2.6896 (P95 baseline: 3.8375)" data-tooltip="Loss: 2.690 (DT_MIN)">
+                    <span class="pill-dt">DT_MIN</span>
+                    <span class="pill-ev">view:electronics.audio</span>
+                </span><span class="trace-arrow">&rarr;</span><span class="pill pill-normal" title="Event #17: view:electronics.audio | Time delta: DT_SEC | Surprisal loss: 1.2314 (P95 baseline: 3.8375)" data-tooltip="Loss: 1.231 (DT_SEC)">
+                    <span class="pill-dt">DT_SEC</span>
+                    <span class="pill-ev">view:electronics.audio</span>
                 </span>
                 </div>
             </div>

@@ -93,20 +93,28 @@ def train_funnel_gpt(
     all_sessions = load_sessions_from_csv(csv_path)
     converting, non_converting = split_sessions_by_goal(all_sessions, goal_event)
 
-    if len(converting) < 2:
+    if len(converting) < 3:
         raise ValueError(
-            f"Need at least 2 converting sessions containing goal '{goal_event}', found {len(converting)}."
+            f"Need at least 3 converting sessions containing goal '{goal_event}', found {len(converting)}."
         )
 
-    # Deterministic 90/10 train/val split of converting sessions
-    conv_sids = sorted(converting.keys())
-    rng = random.Random(seed)
-    rng.shuffle(conv_sids)
-    val_size = max(1, int(round(0.1 * len(conv_sids))))
-    val_sids = conv_sids[:val_size]
-    train_sids = conv_sids[val_size:]
+    # Chronological 80/10/10 split (train / val / strictly untouched future test)
+    conv_sids_chrono = sorted(converting.keys(), key=lambda sid: (converting[sid][0][0], sid))
+    n_conv = len(conv_sids_chrono)
+    train_end = max(1, int(round(0.8 * n_conv)))
+    val_end = max(train_end + 1, int(round(0.9 * n_conv)))
+    if val_end >= n_conv:
+        val_end = n_conv - 1
+        train_end = max(1, val_end - 1)
 
-    # Fit tokenizer exclusively on training converting sessions (no val leakage)
+    train_sids = conv_sids_chrono[:train_end]
+    val_sids = conv_sids_chrono[train_end:val_end]
+    test_sids = conv_sids_chrono[val_end:]
+
+    val_cutoff_ts = converting[val_sids[0]][0][0].isoformat()
+    test_cutoff_ts = converting[test_sids[0]][0][0].isoformat()
+
+    # Fit tokenizer exclusively on chronological training converting sessions (zero leakage)
     tokenizer = EventTokenizer().fit(converting[sid] for sid in train_sids)
 
     train_encoded = [tokenizer.encode_session(converting[sid]) for sid in train_sids]
@@ -192,7 +200,9 @@ def train_funnel_gpt(
         model.load_state_dict(best_state_dict)
         final_val_loss = best_val_loss
 
-    # Compute 95th percentile per-event surprisal threshold on validation converting sessions
+    # Calibrate BOTH event-level P95 and session-level P95 (max mid-session surprisal per session)
+    # on validation converting sessions. Session-level P95 targets a ~5% false-alarm rate per session
+    # regardless of session length.
     val_event_surprisals = compute_event_surprisals_batch(
         model=model,
         encoded_sessions=val_encoded,
@@ -201,7 +211,20 @@ def train_funnel_gpt(
         device=resolved_device,
     )
     flat_val_surprisals = [s for sess in val_event_surprisals for s in sess]
-    p95_threshold = float(np.percentile(flat_val_surprisals, 95)) if flat_val_surprisals else 0.0
+    p95_event_threshold = (
+        float(np.percentile(flat_val_surprisals, 95)) if flat_val_surprisals else 0.0
+    )
+
+    session_max_surprisals: list[float] = []
+    for sess in val_event_surprisals:
+        if not sess:
+            continue
+        mid = sess[1:] if len(sess) > 1 else sess
+        session_max_surprisals.append(float(max(mid)))
+    p95_session_threshold = (
+        float(np.percentile(session_max_surprisals, 95)) if session_max_surprisals else p95_event_threshold
+    )
+    p95_threshold = p95_session_threshold
 
     total_sessions = len(all_sessions)
     conversion_rate = (100.0 * len(converting) / total_sessions) if total_sessions > 0 else 0.0
@@ -209,9 +232,15 @@ def train_funnel_gpt(
     metrics: dict[str, Any] = {
         "goal_event": goal_event,
         "model_size": model_size,
+        "split_mode": "chronological_80_10_10",
+        "val_cutoff_ts": val_cutoff_ts,
+        "test_cutoff_ts": test_cutoff_ts,
         "device": str(resolved_device),
         "total_sessions": total_sessions,
         "converting_sessions": len(converting),
+        "train_converting_sessions": len(train_sids),
+        "val_converting_sessions": len(val_sids),
+        "test_converting_sessions": len(test_sids),
         "non_converting_sessions": len(non_converting),
         "conversion_rate_pct": round(conversion_rate, 2),
         "vocab_size": tokenizer.vocab_size,
@@ -220,6 +249,8 @@ def train_funnel_gpt(
         "final_train_loss": round(final_train_loss, 5),
         "final_val_loss": round(final_val_loss, 5),
         "p95_threshold": round(p95_threshold, 5),
+        "p95_session_threshold": round(p95_session_threshold, 5),
+        "p95_event_threshold": round(p95_event_threshold, 5),
         "epoch_history": epoch_history,
     }
 
@@ -232,6 +263,10 @@ def train_funnel_gpt(
             "model_state_dict": model.state_dict(),
             "config": cfg,
             "p95_threshold": p95_threshold,
+            "p95_session_threshold": p95_session_threshold,
+            "p95_event_threshold": p95_event_threshold,
+            "val_cutoff_ts": val_cutoff_ts,
+            "test_cutoff_ts": test_cutoff_ts,
             "goal_event": goal_event,
         },
         out_dir / "model.pt",

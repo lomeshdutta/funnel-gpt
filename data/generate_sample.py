@@ -112,13 +112,30 @@ def generate_abandoned_session(
     raise ValueError(f"Unknown bug_type: {bug_type}")
 
 
+def generate_harmless_abandoned_session(
+    rng: random.Random,
+    start_time: datetime,
+) -> list[tuple[datetime, str]]:
+    """Generate a normal window-shopping abandonment with NO UX bug (realistic noise)."""
+    events, t = _generate_browse_prefix(rng, start_time)
+    # Sometimes adds to cart and simply decides not to buy, with normal timing
+    if rng.random() < 0.4:
+        t += timedelta(seconds=rng.randint(10, 120))
+        events.append((t, "add_to_cart"))
+        if rng.random() < 0.3:
+            t += timedelta(seconds=rng.randint(10, 60))
+            events.append((t, "begin_checkout"))
+    return events
+
+
 def generate_dataset(
     output_path: str | Path = "data/sample_events.csv",
     n_converting: int = 3500,
     n_abandoned: int = 1500,
+    bug_fraction: float = 0.30,
     seed: int = 42,
 ) -> Path:
-    """Generate the synthetic dataset and write it to CSV."""
+    """Generate the synthetic dataset with converting sessions, harmless abandoners, and planted bugs."""
     rng = random.Random(seed)
     base_time = datetime(2026, 1, 1, 8, 0, 0, tzinfo=timezone.utc)
 
@@ -128,11 +145,18 @@ def generate_dataset(
         start = base_time + timedelta(minutes=rng.randint(0, 60 * 24 * 30))
         sessions.append((f"conv_{i:05d}", generate_converting_session(rng, start)))
 
+    n_buggy = max(3, int(round(n_abandoned * bug_fraction))) if n_abandoned >= 3 else n_abandoned
+    n_harmless = max(0, n_abandoned - n_buggy)
+
     bug_types = ["payment_error_loop", "shipping_bounce", "cart_stall"]
-    for i in range(n_abandoned):
+    for i in range(n_buggy):
         start = base_time + timedelta(minutes=rng.randint(0, 60 * 24 * 30))
         bug_type = bug_types[i % len(bug_types)]
-        sessions.append((f"drop_{i:05d}", generate_abandoned_session(rng, start, bug_type)))
+        sessions.append((f"bug_{bug_type}_{i:05d}", generate_abandoned_session(rng, start, bug_type)))
+
+    for i in range(n_harmless):
+        start = base_time + timedelta(minutes=rng.randint(0, 60 * 24 * 30))
+        sessions.append((f"browse_{i:05d}", generate_harmless_abandoned_session(rng, start)))
 
     rng.shuffle(sessions)
 
